@@ -26,13 +26,15 @@ export default function BhopalMapModal({
   anchor,
   onStartSquad,
 }: BhopalMapModalProps) {
-  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{ sessionKey: string; id: string } | null>(null);
+  const sessionKey = `${isOpen}-${initialRestaurant?.id || "all"}`;
+  const pickedId = selection?.sessionKey === sessionKey ? selection.id : null;
 
   React.useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setPickedId(null);
+        setSelection(null);
         onClose();
       }
     };
@@ -47,7 +49,7 @@ export default function BhopalMapModal({
     restaurants.find((r) => r.id === targetId) || restaurants[0];
 
   const handleClose = () => {
-    setPickedId(null);
+    setSelection(null);
     onClose();
   };
 
@@ -92,7 +94,7 @@ export default function BhopalMapModal({
               return (
                 <button
                   key={r.id}
-                  onClick={() => setPickedId(r.id)}
+                  onClick={() => setSelection({ sessionKey, id: r.id })}
                   className={`w-full text-left p-3.5 transition cursor-pointer ${
                     isSel ? "bg-[#FFEDE3]/70 border-l-4 border-l-[#FF5200]" : "hover:bg-slate-50"
                   }`}
@@ -114,8 +116,8 @@ export default function BhopalMapModal({
           </div>
 
           {/* Right Live Google Map Embed + Action Strip */}
-          <div className="lg:col-span-7 flex flex-col bg-slate-100 min-h-[300px]">
-            <div className="flex-1 relative">
+          <div className="lg:col-span-7 flex flex-col bg-slate-100 min-h-[280px]">
+            <div className="flex-1 relative min-h-[240px]">
               <iframe
                 title={`Google Map - ${active.name}`}
                 src={getGoogleMapsEmbedUrl(active.lat, active.lng, active.name)}

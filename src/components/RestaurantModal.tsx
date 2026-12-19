@@ -21,8 +21,14 @@ export default function RestaurantModal({
   onStartSquad,
   onOpenMap,
 }: RestaurantModalProps) {
-  const [tab, setTab] = useState<"menu" | "reviews">("menu");
-  const [selectedSlot, setSelectedSlot] = useState<string>("");
+  const [tabState, setTabState] = useState<{ restId: string; tab: "menu" | "reviews" }>({
+    restId: "",
+    tab: "menu",
+  });
+  const [slotState, setSlotState] = useState<{ restId: string; slot: string }>({
+    restId: "",
+    slot: "",
+  });
 
   React.useEffect(() => {
     if (!restaurant) return;
@@ -35,6 +41,8 @@ export default function RestaurantModal({
 
   if (!restaurant) return null;
 
+  const tab = tabState.restId === restaurant.id ? tabState.tab : "menu";
+  const selectedSlot = slotState.restId === restaurant.id ? slotState.slot : "";
   const activeSlot = selectedSlot || restaurant.slots[1]?.time || restaurant.slots[0]?.time;
 
   return (
@@ -101,7 +109,7 @@ export default function RestaurantModal({
         <div className="px-5 pt-3 border-b border-black/10 flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex gap-5">
             <button
-              onClick={() => setTab("menu")}
+              onClick={() => setTabState({ restId: restaurant.id, tab: "menu" })}
               className={`pb-3 text-sm font-bold border-b-2 transition cursor-pointer ${
                 tab === "menu"
                   ? "border-[#FF5200] text-[#FF5200]"
@@ -111,7 +119,7 @@ export default function RestaurantModal({
               Recommended Menu ({restaurant.menu.length})
             </button>
             <button
-              onClick={() => setTab("reviews")}
+              onClick={() => setTabState({ restId: restaurant.id, tab: "reviews" })}
               className={`pb-3 text-sm font-bold border-b-2 transition cursor-pointer ${
                 tab === "reviews"
                   ? "border-[#FF5200] text-[#FF5200]"
@@ -159,7 +167,7 @@ export default function RestaurantModal({
                   {restaurant.slots.map((s) => (
                     <button
                       key={s.time}
-                      onClick={() => setSelectedSlot(s.time)}
+                      onClick={() => setSlotState({ restId: restaurant.id, slot: s.time })}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition ${
                         activeSlot === s.time
                           ? "border-[#FF5200] bg-[#FFEDE3] text-[#FF5200]"

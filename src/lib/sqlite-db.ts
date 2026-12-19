@@ -8,6 +8,7 @@ import {
   haversineKm,
 } from "./iiit-bhopal-data";
 import {
+  McpToolTrace,
   MenuItem,
   Restaurant,
   SquadMember,
@@ -76,7 +77,7 @@ function getDb(): DatabaseSync {
       restaurant_id TEXT NOT NULL,
       author TEXT NOT NULL,
       year_batch TEXT NOT NULL,
-      rating INTEGER NOT NULL,
+      rating REAL NOT NULL,
       portion_truth TEXT NOT NULL,
       actual_cost_per_head INTEGER NOT NULL,
       comment TEXT NOT NULL,
@@ -141,16 +142,41 @@ function getDb(): DatabaseSync {
     CREATE TABLE IF NOT EXISTS mcp_logs (
       id TEXT PRIMARY KEY,
       server TEXT NOT NULL,
+      endpoint TEXT NOT NULL DEFAULT '',
       tool_name TEXT NOT NULL,
+      mode TEXT NOT NULL DEFAULT 'demo',
       payload_json TEXT NOT NULL,
       summary TEXT NOT NULL,
-      created_at TEXT NOT NULL
+      response_preview TEXT,
+      latency_ms INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'success',
+      created_at TEXT NOT NULL,
+      created_ts INTEGER NOT NULL DEFAULT 0
     );
   `);
 
+  ensureMcpLogsColumns(db);
   seedIfEmpty(db);
   dbInstance = db;
   return db;
+}
+
+function ensureMcpLogsColumns(db: DatabaseSync): void {
+  const cols = db.prepare("PRAGMA table_info(mcp_logs)").all() as Array<{ name: string }>;
+  const existing = new Set(cols.map((c) => c.name));
+  const missing: Array<[string, string]> = [
+    ["endpoint", "TEXT NOT NULL DEFAULT ''"],
+    ["mode", "TEXT NOT NULL DEFAULT 'demo'"],
+    ["response_preview", "TEXT"],
+    ["latency_ms", "INTEGER NOT NULL DEFAULT 0"],
+    ["status", "TEXT NOT NULL DEFAULT 'success'"],
+    ["created_ts", "INTEGER NOT NULL DEFAULT 0"],
+  ];
+  for (const [col, def] of missing) {
+    if (!existing.has(col)) {
+      db.exec(`ALTER TABLE mcp_logs ADD COLUMN ${col} ${def};`);
+    }
+  }
 }
 
 function buildExpandedMenu(rest: Restaurant): MenuItem[] {
@@ -667,13 +693,77 @@ export function addReviewInSqlite(restaurantId: string, review: StudentReview): 
     Date.now()
   );
 
-  const nextRating = Number(((exists.rating * 12 + review.rating) / 13).toFixed(1));
+  const nextRating = Number(
+    Math.min(5, Math.max(1, (exists.rating * 12 + review.rating) / 13)).toFixed(1)
+  );
   db.prepare("UPDATE restaurants SET review_count = review_count + 1, rating = ? WHERE id = ?").run(
     nextRating,
     restaurantId
   );
 
   return queryRestaurantsFromSqlite().find((r) => r.id === restaurantId) || null;
+}
+
+export function resetSquadToDefaultInSqlite(): { squad: SquadSession; updatedAt: string } {
+  const initial: SquadSession = JSON.parse(JSON.stringify(INITIAL_SQUAD_SESSION));
+  return saveSquadToSqlite(initial);
+}
+
+export function appendMcpLogToSqlite(trace: McpToolTrace): void {
+  const db = getDb();
+  db.prepare(`
+    INSERT OR REPLACE INTO mcp_logs (
+      id, server, endpoint, tool_name, mode, payload_json, summary,
+      response_preview, latency_ms, status, created_at, created_ts
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    trace.id,
+    trace.server,
+    trace.endpoint,
+    trace.toolName,
+    trace.mode,
+    JSON.stringify(trace.requestPayload ?? {}),
+    trace.responseSummary,
+    trace.responsePreview ?? null,
+    trace.latencyMs,
+    trace.status,
+    trace.timestamp,
+    Date.now()
+  );
+}
+
+export function getMcpLogsFromSqlite(limit = 30): McpToolTrace[] {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT * FROM mcp_logs ORDER BY created_ts DESC LIMIT ?")
+    .all(limit) as Array<Record<string, unknown>>;
+  return rows.map((row) => ({
+    id: String(row.id),
+    timestamp: String(row.created_at),
+    server: row.server as McpToolTrace["server"],
+    endpoint: String(row.endpoint || ""),
+    toolName: String(row.tool_name),
+    mode: (row.mode as McpToolTrace["mode"]) || "demo",
+    requestPayload: JSON.parse(String(row.payload_json || "{}")),
+    responseSummary: String(row.summary),
+    responsePreview: row.response_preview ? String(row.response_preview) : undefined,
+    latencyMs: Number(row.latency_ms || 0),
+    status: (row.status as McpToolTrace["status"]) || "success",
+  }));
+}
+
+export function getOrdersFromSqlite(limit = 10) {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT ?")
+    .all(limit) as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    orderId: String(r.order_id),
+    items: JSON.parse(String(r.items_json)),
+    totalInr: Number(r.total_inr),
+    deliveryAddress: String(r.delivery_address),
+    createdAt: String(r.created_at),
+  }));
 }
 
 export function upvoteReviewHelpfulInSqlite(reviewId: string): { reviewId: string; helpfulCount: number } | null {

@@ -8,7 +8,7 @@ export interface PartyPlannerInput {
 }
 
 /**
- * Computes budget-constrained group meal combos across IIIT Bhopal partner cafes.
+ * Computes budget-constrained group meal combos across Bhopal partner cafes.
  * Ensures portions cover headcount while staying <= totalBudget.
  */
 export function generatePartyPlans(
@@ -24,24 +24,27 @@ export function generatePartyPlans(
 
     // Sort items by cost per serving ascending for value optimization
     const rankedItems = [...eligibleMenu].sort(
-      (a, b) => a.price / Math.max(1, a.serves) - b.price / Math.max(1, b.serves)
+      (a, b) => a.price / Math.max(0.5, a.serves) - b.price / Math.max(0.5, b.serves)
     );
 
     const selected: Array<{ item: MenuItem; qty: number }> = [];
     let currentPrice = 0;
     let currentPortions = 0;
 
-    // First look for a group combo that fits budget closely
+    // Pick the combo whose serving count is closest to target headcount
     const bestCombo = eligibleMenu
       .filter((m) => m.category === "Combo" && m.price <= totalBudget)
-      .sort((a, b) => Math.abs(b.serves - headcount) - Math.abs(a.serves - headcount))[0];
+      .sort(
+        (a, b) =>
+          Math.abs(a.serves - headcount) - Math.abs(b.serves - headcount)
+      )[0];
 
     if (bestCombo) {
       const qty = Math.max(
         1,
         Math.min(
           Math.floor(totalBudget / bestCombo.price),
-          Math.ceil(headcount / bestCombo.serves)
+          Math.ceil(headcount / Math.max(1, bestCombo.serves))
         )
       );
       if (bestCombo.price * qty <= totalBudget) {
@@ -60,7 +63,10 @@ export function generatePartyPlans(
       if (maxAffordableQty <= 0) continue;
 
       const neededPortions = Math.max(1, headcount - currentPortions);
-      const desiredQty = Math.max(1, Math.min(maxAffordableQty, Math.ceil(neededPortions / item.serves)));
+      const desiredQty = Math.max(
+        1,
+        Math.min(maxAffordableQty, Math.ceil(neededPortions / Math.max(1, item.serves)))
+      );
 
       if (currentPrice + item.price * desiredQty <= totalBudget) {
         selected.push({ item, qty: desiredQty });
@@ -69,7 +75,35 @@ export function generatePartyPlans(
       }
     }
 
-    if (selected.length === 0 || currentPrice > totalBudget) continue;
+    // Second pass: if still under-portioned, allow increasing quantity of the best-value selected item
+    if (currentPortions < headcount && rankedItems.length > 0) {
+      for (const item of rankedItems) {
+        if (currentPortions >= headcount) break;
+        const maxExtra = Math.floor((totalBudget - currentPrice) / item.price);
+        if (maxExtra <= 0) continue;
+        const needed = Math.ceil((headcount - currentPortions) / Math.max(1, item.serves));
+        const extraQty = Math.min(maxExtra, needed);
+        if (extraQty > 0) {
+          const existing = selected.find((s) => s.item.id === item.id);
+          if (existing) {
+            existing.qty += extraQty;
+          } else {
+            selected.push({ item, qty: extraQty });
+          }
+          currentPrice += item.price * extraQty;
+          currentPortions += item.serves * extraQty;
+        }
+      }
+    }
+
+    // Require at least 75% headcount portion coverage so tight budgets don't show tiny 1-person snacks
+    if (
+      selected.length === 0 ||
+      currentPrice > totalBudget ||
+      currentPortions < headcount * 0.75
+    ) {
+      continue;
+    }
 
     const perHeadPrice = Math.round(currentPrice / Math.max(1, headcount));
     const portionCoverage = Math.min(1.2, currentPortions / Math.max(1, headcount));

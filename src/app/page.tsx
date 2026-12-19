@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import TopNav from "@/components/TopNav";
 import StorefrontView from "@/components/StorefrontView";
 import SquadLockInView from "@/components/SquadLockInView";
@@ -18,7 +18,7 @@ import {
   RESTAURANTS,
   enrichRestaurantsWithDistance,
 } from "@/lib/bhopal-helpers";
-import { createMcpTrace } from "@/lib/swiggy-mcp";
+import { createMcpTrace, executeMcpTool } from "@/lib/swiggy-mcp";
 import { routeVoiceCommand, toNaturalSpeechText } from "@/lib/voice-router";
 import {
   AppTab,
@@ -34,6 +34,25 @@ import {
   VoiceMessage,
 } from "@/lib/types";
 
+const SQUAD_MEMBER_NAMES = [
+  "Aarush (You · Host)",
+  "Rohan Verma",
+  "Ananya Tiwari",
+  "Kabir Singhania",
+  "Priya Nair",
+  "Devansh Kulkarni",
+  "Ishaan Gupta",
+  "Sneha Patel",
+  "Vikram Joshi",
+  "Meera Nair",
+  "Arjun Saxena",
+  "Neha Verma",
+  "Siddharth Rao",
+  "Tanya Sharma",
+  "Naman Tiwari",
+  "Zoya Khan",
+];
+
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<AppTab>("discover");
   const [mode, setMode] = useState<SwiggyMode>("demo");
@@ -43,6 +62,7 @@ export default function HomePage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [lastOrderId, setLastOrderId] = useState<string | null>(null);
 
   const [mapOpen, setMapOpen] = useState(false);
   const [mapTargetRest, setMapTargetRest] = useState<Restaurant | null>(null);
@@ -66,6 +86,9 @@ export default function HomePage() {
   const [speaking, setSpeaking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activeAudioUrlRef = useRef<string | null>(null);
+
   const [traces, setTraces] = useState<McpToolTrace[]>([
     {
       id: "mcp-init-1",
@@ -75,8 +98,7 @@ export default function HomePage() {
       toolName: "get_saved_locations",
       mode: "demo",
       requestPayload: { city: "Bhopal", anchor: "DB City Mall · MP Nagar" },
-      responseSummary:
-        "Resolved Bhopal GPS grid (23.2330° N, 77.4295° E) · 23 Dineout cafes loaded.",
+      responseSummary: `Resolved Bhopal GPS grid (23.2330° N, 77.4295° E) · ${RESTAURANTS.length} Dineout cafes loaded.`,
       latencyMs: 92,
       status: "success",
     },
@@ -98,6 +120,13 @@ export default function HomePage() {
     }, 3000);
   }, []);
 
+  const appendTrace = useCallback((trace: McpToolTrace) => {
+    setTraces((prev) => {
+      if (prev.some((t) => t.id === trace.id)) return prev;
+      return [trace, ...prev].slice(0, 30);
+    });
+  }, []);
+
   const logMcp = useCallback(
     (
       toolName: string,
@@ -105,19 +134,61 @@ export default function HomePage() {
       summary: string,
       server: McpToolTrace["server"] = "swiggy-dineout"
     ) => {
-      const trace = createMcpTrace({
+      const localTrace = createMcpTrace({
         server,
         toolName,
         mode,
         requestPayload: payload,
         responseSummary: summary,
       });
-      setTraces((prev) => [trace, ...prev].slice(0, 30));
+
+      executeMcpTool({
+        server,
+        toolName,
+        arguments: payload,
+        mode,
+      })
+        .then((res) => {
+          if (res?.trace) {
+            appendTrace(res.trace);
+          } else {
+            appendTrace(localTrace);
+          }
+        })
+        .catch(() => {
+          appendTrace(localTrace);
+        });
     },
-    [mode]
+    [mode, appendTrace]
   );
 
-  // Sync distances & persistent squad state with SQLite backend on mount / anchor change
+  // Hydrate persisted squad session and SQLite MCP logs once on mount
+  useEffect(() => {
+    let ignore = false;
+    fetch("/api/squad")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && data?.squad?.restaurantId) {
+          setSquad(data.squad);
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/mcp")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && Array.isArray(data?.traces) && data.traces.length > 0) {
+          setTraces(data.traces);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Recompute distances when Bhopal anchor changes (without overwriting active Squad state)
   useEffect(() => {
     let ignore = false;
     fetch(`/api/restaurants?lat=${activeAnchor.lat}&lng=${activeAnchor.lng}`)
@@ -135,15 +206,6 @@ export default function HomePage() {
         }
       });
 
-    fetch("/api/squad")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!ignore && data?.squad?.restaurantId) {
-          setSquad(data.squad);
-        }
-      })
-      .catch(() => {});
-
     return () => {
       ignore = true;
     };
@@ -154,8 +216,8 @@ export default function HomePage() {
     setMode(next);
     showToast(
       next === "live-mcp"
-        ? "Switched to Live Swiggy MCP Probe Mode"
-        : "Switched to Bhopal Demo Backend Mode"
+        ? "Switched to Live Swiggy MCP Mode"
+        : "Switched to Local Squad MCP Mode"
     );
   };
 
@@ -165,41 +227,35 @@ export default function HomePage() {
     slot?: string,
     estBill?: number
   ) => {
-    const targetSeats = seats ?? squad.targetSeats;
-    const names = [
-      "Aarush (You · Host)",
-      "Rohan Verma",
-      "Ananya Tiwari",
-      "Kabir Singhania",
-      "Priya Nair",
-      "Devansh Kulkarni",
-      "Ishaan Gupta",
-      "Sneha Patel",
-      "Vikram Joshi",
-      "Meera Nair",
-    ];
+    const targetSeats = Math.max(2, Math.min(16, seats ?? squad.targetSeats));
+    const resolvedSlot = slot || rest.slots[1]?.time || rest.slots[0]?.time || "8:00 PM";
     const members = Array.from({ length: targetSeats }).map((_, idx) => ({
       id: `m-${idx + 1}`,
-      name: names[idx % names.length],
+      name: SQUAD_MEMBER_NAMES[idx] || `Squad Friend ${idx + 1}`,
       upiHandle: `student${idx + 1}@okicici`,
       isHost: idx === 0,
       status: idx === 0 ? ("locked" as const) : ("pending" as const),
       lockedAmount: idx === 0 ? squad.tokenPerPerson : 0,
       lockedAt: idx === 0 ? "Just now" : undefined,
-      utrRef: idx === 0 ? `UTR${Math.floor(100000000 + Math.random() * 899999999)}` : undefined,
+      utrRef:
+        idx === 0
+          ? `UTR${Math.floor(100000000 + Math.random() * 899999999)}`
+          : undefined,
     }));
 
     const nextSquad: SquadSession = {
       ...squad,
       restaurantId: rest.id,
       restaurantName: rest.name,
-      slotTime: slot || rest.slots[1]?.time || rest.slots[0]?.time || "8:00 PM",
+      slotTime: resolvedSlot,
+      dateLabel: `Tonight · ${resolvedSlot}`,
       targetSeats,
       estimatedBill: estBill ?? rest.costPerPerson * targetSeats,
       members,
       tableConfirmed: false,
-      billSettled: false,
       bookingRef: undefined,
+      billSettled: false,
+      settlementRef: undefined,
     };
 
     setSquad(nextSquad);
@@ -207,7 +263,7 @@ export default function HomePage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ squad: nextSquad }),
-    }).catch(() => { });
+    }).catch(() => {});
 
     setActiveTab("squad-lockin");
     logMcp(
@@ -241,6 +297,7 @@ export default function HomePage() {
 
   const handleAddToCart = (rest: Restaurant, item: MenuItem, qty = 1) => {
     setOrderPlaced(false);
+    setLastOrderId(null);
     setCart((prev) => {
       const existing = prev.find((c) => c.item.id === item.id);
       if (existing) {
@@ -252,11 +309,21 @@ export default function HomePage() {
     });
     logMcp(
       "food_update_cart",
-      { restaurant_id: rest.id, item: item.name, qty },
+      { restaurant_id: rest.id, item_query: item.name, quantity: qty },
       `Added ${qty}x ${item.name} (₹${item.price * qty}) to Squad Cart`,
       "swiggy-food"
     );
     showToast(`Added ${qty}× ${item.name} to Cart`);
+  };
+
+  const handleUpdateCartQuantity = (itemId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((c) =>
+          c.item.id === itemId ? { ...c, quantity: c.quantity + delta } : c
+        )
+        .filter((c) => c.quantity > 0)
+    );
   };
 
   const handleAddReview = (restaurantId: string, review: StudentReview) => {
@@ -264,10 +331,11 @@ export default function HomePage() {
       prev.map((r) =>
         r.id === restaurantId
           ? {
-            ...r,
-            reviewCount: r.reviewCount + 1,
-            reviews: [review, ...r.reviews],
-          }
+              ...r,
+              reviewCount: r.reviewCount + 1,
+              rating: Number(Math.min(5, Math.max(1, (r.rating * 12 + review.rating) / 13)).toFixed(1)),
+              reviews: [review, ...r.reviews],
+            }
           : r
       )
     );
@@ -275,13 +343,79 @@ export default function HomePage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ restaurantId, review }),
-    }).catch(() => { });
-    showToast("Verified student review saved to backend!");
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.restaurant) {
+          setRestaurants((prev) =>
+            prev.map((r) =>
+              r.id === restaurantId
+                ? { ...data.restaurant, distanceKm: r.distanceKm, deliveryMins: r.deliveryMins }
+                : r
+            )
+          );
+        }
+      })
+      .catch(() => {});
+    showToast("Verified student review saved to SQLite!");
   };
+
+  const handleUpvoteHelpful = (restaurantId: string, reviewId: string) => {
+    setRestaurants((prev) =>
+      prev.map((r) =>
+        r.id === restaurantId
+          ? {
+              ...r,
+              reviews: r.reviews.map((rev) =>
+                rev.id === reviewId
+                  ? { ...rev, helpfulCount: rev.helpfulCount + 1 }
+                  : rev
+              ),
+            }
+          : r
+      )
+    );
+    fetch("/api/reviews", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reviewId }),
+    }).catch(() => {});
+  };
+
+  const stopCurrentSpeech = useCallback(() => {
+    if (activeAudioRef.current) {
+      try {
+        activeAudioRef.current.pause();
+        activeAudioRef.current.src = "";
+      } catch {
+        // ignore audio stop errors
+      }
+      activeAudioRef.current = null;
+    }
+    if (activeAudioUrlRef.current) {
+      URL.revokeObjectURL(activeAudioUrlRef.current);
+      activeAudioUrlRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore headless errors
+      }
+    }
+    setSpeaking(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopCurrentSpeech();
+    };
+  }, [stopCurrentSpeech]);
 
   const speakNaturally = useCallback(
     async (rawSpeech: string) => {
       if (!ttsEnabled || typeof window === "undefined") return;
+      stopCurrentSpeech();
       const cleanSpeech = toNaturalSpeechText(rawSpeech);
       setSpeaking(true);
 
@@ -297,19 +431,18 @@ export default function HomePage() {
           const blob = await ttsRes.blob();
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
-          audio.onended = () => {
-            setSpeaking(false);
-            URL.revokeObjectURL(url);
-          };
-          audio.onerror = () => setSpeaking(false);
+          activeAudioRef.current = audio;
+          activeAudioUrlRef.current = url;
+          audio.onended = () => stopCurrentSpeech();
+          audio.onerror = () => stopCurrentSpeech();
           await audio.play();
           return;
         }
       } catch {
-        // Fallback to tuned Web Speech natural voice
+        stopCurrentSpeech();
       }
 
-      // 2. Tuned Web Speech Neural Voice selection (avoids robotic compact system voices)
+      // 2. Tuned Web Speech Neural Voice selection
       if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
@@ -336,7 +469,7 @@ export default function HomePage() {
       }
       setSpeaking(false);
     },
-    [ttsEnabled, selectedVoiceName]
+    [ttsEnabled, selectedVoiceName, stopCurrentSpeech]
   );
 
   const handleVoiceCommand = async (transcript: string) => {
@@ -351,21 +484,30 @@ export default function HomePage() {
     setVoiceOpen(true);
 
     let intent = routeVoiceCommand(transcript, restaurants, activeAnchor.label);
+    let serverTrace: McpToolTrace | undefined;
     try {
       const apiRes = await fetch("/api/voice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript, activeArea: activeAnchor.label }),
+        body: JSON.stringify({ transcript, activeArea: activeAnchor.label, mode }),
       });
       if (apiRes.ok) {
         const data = await apiRes.json();
         if (data?.intent) intent = data.intent;
+        if (data?.trace) serverTrace = data.trace;
       }
     } catch {
       // Keep local intent if offline
     }
 
     setWorkflowStep(intent.workflowStep || "MCP Dispatched");
+    if (intent.clearCart) {
+      setCart([]);
+      showToast("Squad Cart cleared");
+    }
+    if (intent.openCart) {
+      setCartOpen(true);
+    }
     if (intent.switchTab) setActiveTab(intent.switchTab);
     if (intent.partyParams) {
       setPartyParams((p) => ({
@@ -389,7 +531,11 @@ export default function HomePage() {
       setSelectedReviewRestId(intent.openReviewsForRestaurantId);
     }
 
-    logMcp(intent.toolName, intent.payload, intent.replyText, intent.server);
+    if (serverTrace) {
+      appendTrace(serverTrace);
+    } else {
+      logMcp(intent.toolName, intent.payload, intent.replyText, intent.server);
+    }
 
     const botMsg: VoiceMessage = {
       id: `a-${Date.now() + 1}`,
@@ -450,7 +596,7 @@ export default function HomePage() {
               logMcp(
                 "get_saved_locations",
                 { anchor: anchor.label, lat: anchor.lat, lng: anchor.lng },
-                `Recalculated distances for 20 Bhopal restaurants from ${anchor.label}`
+                `Recalculated distances for ${restaurants.length} Bhopal restaurants from ${anchor.label}`
               );
               showToast(`Location updated: ${anchor.label}`);
             }}
@@ -476,13 +622,14 @@ export default function HomePage() {
               <SquadLockInView
                 restaurants={restaurants}
                 squad={squad}
+                onSyncSquadFromServer={setSquad}
                 onUpdateSquad={(next) => {
                   setSquad(next);
                   fetch("/api/squad", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ squad: next }),
-                  }).catch(() => { });
+                  }).catch(() => {});
                 }}
                 onLogMcp={(tool, payload, summary) =>
                   logMcp(tool, payload, summary, "swiggy-dineout")
@@ -520,6 +667,7 @@ export default function HomePage() {
                 selectedRestaurantId={selectedReviewRestId}
                 onSelectRestaurant={setSelectedReviewRestId}
                 onAddReview={handleAddReview}
+                onUpvoteHelpful={handleUpvoteHelpful}
                 onLogMcp={(tool, payload, summary) =>
                   logMcp(tool, payload, summary, "swiggy-dineout")
                 }
@@ -566,7 +714,7 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-2">
-            <div className="font-bold text-[#02060C]/92">Backend APIs</div>
+            <div className="font-bold text-[#02060C]/92">Backend &amp; MCP APIs</div>
             <ul className="space-y-1.5 text-xs text-[#02060C]/60 font-mono">
               <li>/api/restaurants</li>
               <li>/api/squad</li>
@@ -574,6 +722,7 @@ export default function HomePage() {
               <li>/api/mess-poll</li>
               <li>/api/reviews</li>
               <li>/api/mcp</li>
+              <li>/api/mcp/squad</li>
             </ul>
           </div>
 
@@ -595,7 +744,11 @@ export default function HomePage() {
         messages={voiceMessages}
         onSubmitCommand={handleVoiceCommand}
         ttsEnabled={ttsEnabled}
-        onToggleTts={() => setTtsEnabled(!ttsEnabled)}
+        onToggleTts={() => {
+          const next = !ttsEnabled;
+          setTtsEnabled(next);
+          if (!next) stopCurrentSpeech();
+        }}
         workflowStep={workflowStep}
         selectedVoiceName={selectedVoiceName}
         onSelectVoiceName={setSelectedVoiceName}
@@ -606,6 +759,10 @@ export default function HomePage() {
         isOpen={mcpOpen}
         onClose={() => setMcpOpen(false)}
         traces={traces}
+        mode={mode}
+        onToggleMode={handleToggleMode}
+        onAppendTrace={appendTrace}
+        onReplaceTraces={setTraces}
       />
 
       <BhopalMapModal
@@ -621,6 +778,7 @@ export default function HomePage() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cart}
+        onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={(id) => setCart((prev) => prev.filter((c) => c.item.id !== id))}
         onClearCart={() => setCart([])}
         onSendToSquadLockIn={() => {
@@ -630,25 +788,32 @@ export default function HomePage() {
           setCartOpen(false);
           handleStartSquadForRestaurant(firstRest, squad.targetSeats, undefined, subtotal);
         }}
-        onPlaceFoodMcpOrder={() => {
+        onPlaceFoodMcpOrder={async () => {
+          const orderItems = cart.map((c) => ({
+            restaurantName: c.restaurantName,
+            name: c.item.name,
+            qty: c.quantity,
+            price: c.item.price,
+          }));
+          try {
+            const res = await fetch("/api/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                items: orderItems,
+                deliveryAddress: activeAnchor.fullAddress,
+              }),
+            });
+            const data = res.ok ? await res.json() : null;
+            setLastOrderId(data?.order?.orderId || null);
+          } catch {
+            setLastOrderId(null);
+          }
           setOrderPlaced(true);
-          fetch("/api/reviews", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              items: cart.map((c) => ({
-                restaurantName: c.restaurantName,
-                name: c.item.name,
-                qty: c.quantity,
-                price: c.item.price,
-              })),
-              deliveryAddress: activeAnchor.fullAddress,
-            }),
-          }).catch(() => { });
           logMcp(
             "food_place_order",
             {
-              items: cart.map((c) => `${c.quantity}x ${c.item.name}`),
+              items: orderItems,
               delivery_address: activeAnchor.fullAddress,
             },
             `Placed group food order via Swiggy Food MCP (${cart.length} line items).`,
@@ -657,6 +822,7 @@ export default function HomePage() {
           setCart([]);
         }}
         orderPlaced={orderPlaced}
+        lastOrderId={lastOrderId}
       />
     </div>
   );

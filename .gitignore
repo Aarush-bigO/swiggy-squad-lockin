@@ -40,5 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local runtime sqlite db (auto-seeded on boot)
+# local runtime sqlite db & oauth tokens (auto-seeded on boot)
 /data/*.db*
+/data/*.json
+**/.swiggy_tokens.json
+/agent/venv/
+/agent/__pycache__/
+**/__pycache__/

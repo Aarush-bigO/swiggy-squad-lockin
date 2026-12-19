@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveSquadFromSqlite, saveSquadToSqlite } from "@/lib/sqlite-db";
+import {
+  getActiveSquadFromSqlite,
+  resetSquadToDefaultInSqlite,
+  saveSquadToSqlite,
+} from "@/lib/sqlite-db";
 import { SquadSession } from "@/lib/types";
+
+const WAITLIST_POOL = [
+  { name: "Waitlist: Siddharth R.", upiHandle: "sid.bpl@okaxis" },
+  { name: "Waitlist: Tanvi Kulkarni", upiHandle: "tanvi.k@okicici" },
+  { name: "Waitlist: Mohit Jain", upiHandle: "mohit.j@ybl" },
+  { name: "Waitlist: Ritika Sharma", upiHandle: "ritika.s@oksbi" },
+  { name: "Waitlist: Aditya Mishra", upiHandle: "aditya.m@okhdfc" },
+];
 
 export async function GET() {
   const data = getActiveSquadFromSqlite();
@@ -8,8 +20,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as { squad: SquadSession };
-  if (!body?.squad?.restaurantId) {
+  let body: { squad?: SquadSession };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body?.squad?.restaurantId || !Array.isArray(body.squad.members)) {
     return NextResponse.json({ error: "Missing squad payload" }, { status: 400 });
   }
   const saved = saveSquadToSqlite(body.squad);
@@ -17,10 +35,31 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const body = (await req.json()) as {
-    action: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill";
+  let body: {
+    action?: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill" | "reset";
+    squad?: SquadSession;
   };
-  const { squad: s } = getActiveSquadFromSqlite();
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (body.action === "reset") {
+    const reset = resetSquadToDefaultInSqlite();
+    return NextResponse.json(reset);
+  }
+
+  // Prefer the client's current squad snapshot when provided to avoid race conditions with concurrent POSTs
+  const base =
+    body.squad?.restaurantId && Array.isArray(body.squad.members)
+      ? body.squad
+      : getActiveSquadFromSqlite().squad;
+
+  const s: SquadSession = {
+    ...base,
+    members: base.members.map((m) => ({ ...m })),
+  };
 
   if (body.action === "lock_next") {
     const idx = s.members.findIndex((m) => m.status === "pending" || m.status === "dropped");
@@ -44,10 +83,14 @@ export async function PATCH(req: NextRequest) {
   } else if (body.action === "dropout_swap") {
     const dropIdx = s.members.findIndex((m) => !m.isHost && m.status === "locked");
     if (dropIdx !== -1) {
+      const existingNames = new Set(s.members.map((m) => m.name));
+      const candidate =
+        WAITLIST_POOL.find((w) => !existingNames.has(w.name)) ||
+        WAITLIST_POOL[dropIdx % WAITLIST_POOL.length];
       s.members[dropIdx] = {
         ...s.members[dropIdx],
-        name: "Waitlist: Siddharth R.",
-        upiHandle: "sid.bpl@okaxis",
+        name: candidate.name,
+        upiHandle: candidate.upiHandle,
         status: "replaced",
         lockedAmount: s.tokenPerPerson,
         lockedAt: "Replaced in 18s",
@@ -56,7 +99,9 @@ export async function PATCH(req: NextRequest) {
     }
   } else if (body.action === "settle_bill") {
     s.billSettled = true;
-    s.settlementRef = `SWG-PAY-${Math.floor(100000 + Math.random() * 899999)}`;
+    s.settlementRef = s.settlementRef || `SWG-PAY-${Math.floor(100000 + Math.random() * 899999)}`;
+  } else {
+    return NextResponse.json({ error: "Unsupported squad action" }, { status: 400 });
   }
 
   const lockedCount = s.members.filter(

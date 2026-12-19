@@ -151,8 +151,9 @@ export interface McpToolTrace {
   mode: SwiggyMode;
   requestPayload: Record<string, unknown>;
   responseSummary: string;
+  responsePreview?: string;
   latencyMs: number;
-  status: "success" | "fallback";
+  status: "success" | "fallback" | "error";
 }
 
 export interface VoiceMessage {

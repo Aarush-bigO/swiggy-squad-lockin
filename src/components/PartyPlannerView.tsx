@@ -96,20 +96,26 @@ export default function PartyPlannerView({
 
   useEffect(() => {
     let active = true;
-    fetch("/api/party-plan", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ headcount, totalBudget, vegOnly, vibe: "any" }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && Array.isArray(data?.plans) && data.plans.length > 0) {
-          setServerPlans(data.plans);
-        }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch("/api/party-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ headcount, totalBudget, vegOnly, vibe: "any" }),
+        signal: controller.signal,
       })
-      .catch(() => {});
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && Array.isArray(data?.plans)) {
+            setServerPlans(data.plans);
+          }
+        })
+        .catch(() => {});
+    }, 100);
     return () => {
       active = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [headcount, totalBudget, vegOnly]);
 

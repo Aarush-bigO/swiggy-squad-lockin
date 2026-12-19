@@ -24,6 +24,7 @@ interface SquadLockInViewProps {
   restaurants: Restaurant[];
   squad: SquadSession;
   onUpdateSquad: (next: SquadSession) => void;
+  onSyncSquadFromServer: (next: SquadSession) => void;
   onLogMcp: (toolName: string, payload: Record<string, unknown>, summary: string) => void;
 }
 
@@ -43,10 +44,38 @@ function getInitials(name: string): string {
   return clean.slice(0, 2).toUpperCase();
 }
 
+const EXTRA_MEMBER_NAMES = [
+  "Aarush (You · Host)",
+  "Rohan Verma",
+  "Ananya Tiwari",
+  "Kabir Singhania",
+  "Priya Nair",
+  "Devansh Kulkarni",
+  "Ishaan Gupta",
+  "Sneha Patel",
+  "Vikram Joshi",
+  "Meera Nair",
+  "Arjun Saxena",
+  "Neha Verma",
+  "Siddharth Rao",
+  "Tanya Sharma",
+  "Naman Tiwari",
+  "Zoya Khan",
+];
+
+const WAITLIST_REPLACEMENTS = [
+  { name: "Waitlist: Siddharth R.", upiHandle: "sid.bpl@okaxis" },
+  { name: "Waitlist: Tanvi Kulkarni", upiHandle: "tanvi.k@okicici" },
+  { name: "Waitlist: Mohit Jain", upiHandle: "mohit.j@ybl" },
+  { name: "Waitlist: Ritika Sharma", upiHandle: "ritika.s@oksbi" },
+  { name: "Waitlist: Aditya Mishra", upiHandle: "aditya.m@okhdfc" },
+];
+
 export default function SquadLockInView({
   restaurants,
   squad,
   onUpdateSquad,
+  onSyncSquadFromServer,
   onLogMcp,
 }: SquadLockInViewProps) {
   const [copied, setCopied] = useState(false);
@@ -77,9 +106,12 @@ export default function SquadLockInView({
       restaurantId: rest.id,
       restaurantName: rest.name,
       slotTime: nextSlot,
+      dateLabel: `Tonight · ${nextSlot}`,
       estimatedBill: estBill,
       tableConfirmed: false,
+      bookingRef: undefined,
       billSettled: false,
+      settlementRef: undefined,
     });
     onLogMcp(
       "dineout_get_slots",
@@ -89,20 +121,12 @@ export default function SquadLockInView({
   };
 
   const handleSeatCountChange = (seats: number) => {
-    const extraNames = [
-      "Ishaan Gupta",
-      "Sneha Patel",
-      "Vikram Joshi",
-      "Meera Nair",
-      "Arjun Saxena",
-      "Neha Verma",
-    ];
     let members = [...squad.members];
     if (seats > members.length) {
       for (let i = members.length; i < seats; i++) {
         members.push({
           id: `m-${i + 1}`,
-          name: extraNames[i % extraNames.length],
+          name: EXTRA_MEMBER_NAMES[i] || `Squad Friend ${i + 1}`,
           upiHandle: `friend${i + 1}@okicici`,
           status: "pending",
           lockedAmount: 0,
@@ -112,13 +136,17 @@ export default function SquadLockInView({
       members = members.slice(0, seats);
     }
 
+    const confirmed =
+      members.filter((m) => m.status === "locked" || m.status === "replaced").length >= seats;
     onUpdateSquad({
       ...squad,
       targetSeats: seats,
       estimatedBill: selectedRestaurant.costPerPerson * seats,
       members,
-      tableConfirmed:
-        members.filter((m) => m.status === "locked" || m.status === "replaced").length >= seats,
+      tableConfirmed: confirmed,
+      bookingRef: confirmed ? squad.bookingRef : undefined,
+      billSettled: false,
+      settlementRef: undefined,
     });
   };
 
@@ -135,16 +163,19 @@ export default function SquadLockInView({
     });
   };
 
-  const persistSquadPatch = (action: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill") => {
+  const persistSquadPatch = (
+    action: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill" | "reset",
+    nextSquadSnapshot?: SquadSession
+  ) => {
     fetch("/api/squad", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, squad }),
+      body: JSON.stringify({ action, squad: nextSquadSnapshot ?? squad }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.squad) {
-          onUpdateSquad(data.squad);
+          onSyncSquadFromServer(data.squad);
         }
       })
       .catch(() => {});
@@ -164,6 +195,7 @@ export default function SquadLockInView({
             hour: "2-digit",
             minute: "2-digit",
           }),
+          utrRef: `UTR${Math.floor(100000000 + Math.random() * 899999999)}`,
         }
         : m
     );
@@ -171,15 +203,16 @@ export default function SquadLockInView({
       nextMembers.filter((m) => m.status === "locked" || m.status === "replaced").length >=
       squad.targetSeats;
 
-    onUpdateSquad({
+    const nextSquad: SquadSession = {
       ...squad,
       members: nextMembers,
       tableConfirmed: allLocked,
       bookingRef: allLocked
-        ? `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`
+        ? squad.bookingRef || `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`
         : squad.bookingRef,
-    });
-    persistSquadPatch("lock_next");
+    };
+    onSyncSquadFromServer(nextSquad);
+    persistSquadPatch("lock_next", nextSquad);
 
     onLogMcp(
       "squad_verify_upi_lock",
@@ -212,15 +245,17 @@ export default function SquadLockInView({
       status: "locked" as const,
       lockedAmount: squad.tokenPerPerson,
       lockedAt: m.lockedAt || "Just now",
+      utrRef: m.utrRef || `UTR${Math.floor(100000000 + Math.random() * 899999999)}`,
     }));
     const pool = nextMembers.reduce((s, m) => s + m.lockedAmount, 0);
-    onUpdateSquad({
+    const nextSquad: SquadSession = {
       ...squad,
       members: nextMembers,
       tableConfirmed: true,
-      bookingRef: `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`,
-    });
-    persistSquadPatch("lock_all");
+      bookingRef: squad.bookingRef || `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`,
+    };
+    onSyncSquadFromServer(nextSquad);
+    persistSquadPatch("lock_all", nextSquad);
     onLogMcp(
       "dineout_book_table",
       {
@@ -237,34 +272,46 @@ export default function SquadLockInView({
     const dropIdx = squad.members.findIndex((m) => !m.isHost && m.status === "locked");
     if (dropIdx === -1) return;
     const dropped = squad.members[dropIdx];
+    const existingNames = new Set(squad.members.map((m) => m.name));
+    const candidate =
+      WAITLIST_REPLACEMENTS.find((w) => !existingNames.has(w.name)) ||
+      WAITLIST_REPLACEMENTS[dropIdx % WAITLIST_REPLACEMENTS.length];
+
     const nextMembers = squad.members.map((m, i) =>
       i === dropIdx
         ? {
           ...m,
-          name: "Waitlist: Siddharth R.",
-          upiHandle: "sid.bpl@okaxis",
+          name: candidate.name,
+          upiHandle: candidate.upiHandle,
           status: "replaced" as const,
           lockedAmount: squad.tokenPerPerson,
           lockedAt: "Replaced in 18s",
+          utrRef: `UTR${Math.floor(100000000 + Math.random() * 899999999)}`,
         }
         : m
     );
-    onUpdateSquad({ ...squad, members: nextMembers });
-    persistSquadPatch("dropout_swap");
+    const nextSquad: SquadSession = { ...squad, members: nextMembers };
+    onSyncSquadFromServer(nextSquad);
+    persistSquadPatch("dropout_swap", nextSquad);
     onLogMcp(
       "squad_dropout_swap",
       {
         dropped_member: dropped.name,
-        replacement: "Siddharth R.",
+        replacement: candidate.name,
         forfeited_to_pool_inr: squad.tokenPerPerson,
       },
-      `${dropped.name} opted out; waitlist peer filled slot seamlessly with zero cafe loss.`
+      `${dropped.name} opted out; ${candidate.name.replace("Waitlist: ", "")} filled slot seamlessly with zero cafe loss.`
     );
   };
 
   const handleSettleBill = () => {
-    onUpdateSquad({ ...squad, billSettled: true });
-    persistSquadPatch("settle_bill");
+    const nextSquad: SquadSession = {
+      ...squad,
+      billSettled: true,
+      settlementRef: squad.settlementRef || `SWG-PAY-${Math.floor(100000 + Math.random() * 899999)}`,
+    };
+    onSyncSquadFromServer(nextSquad);
+    persistSquadPatch("settle_bill", nextSquad);
     onLogMcp(
       "dineout_settle_squad_bill",
       {
@@ -275,6 +322,10 @@ export default function SquadLockInView({
       },
       `Settled ₹${squad.estimatedBill} bill: 100% of ₹${pooledTotal} Squad Pool auto-deducted -> ₹${remainingBill} paid.`
     );
+  };
+
+  const handleResetDemo = () => {
+    persistSquadPatch("reset");
   };
 
   const handleCopyInvite = () => {
@@ -349,7 +400,7 @@ export default function SquadLockInView({
         </div>
 
         <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-2">
-          {restaurants.slice(0, 10).map((r) => {
+          {restaurants.map((r) => {
             const active = r.id === selectedRestaurant.id;
             return (
               <button
@@ -411,7 +462,13 @@ export default function SquadLockInView({
                   return (
                     <button
                       key={s.time}
-                      onClick={() => onUpdateSquad({ ...squad, slotTime: s.time })}
+                      onClick={() =>
+                        onUpdateSquad({
+                          ...squad,
+                          slotTime: s.time,
+                          dateLabel: `Tonight · ${s.time}`,
+                        })
+                      }
                       className={`p-3 rounded-2xl border text-left transition cursor-pointer ${active
                         ? "border-[#FF5200] bg-[#FFEDE3]/70 shadow-2xs"
                         : "border-black/10 hover:border-[#FF5200]/40 bg-white"
@@ -710,6 +767,13 @@ export default function SquadLockInView({
               >
                 <UserMinus className="w-4 h-4 text-rose-500" />
                 <span>Simulate Dropout → Waitlist Swap</span>
+              </button>
+
+              <button
+                onClick={handleResetDemo}
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-black/10 bg-slate-50 hover:bg-slate-100 text-[#02060C]/70 text-xs font-bold transition cursor-pointer"
+              >
+                <span>Reset Demo</span>
               </button>
             </div>
           </div>
