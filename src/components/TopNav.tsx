@@ -61,7 +61,7 @@ export default function TopNav({
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full overflow-x-clip transition-colors ${
+      className={`${mobilePreview ? "relative" : "sticky top-0"} z-40 w-full overflow-x-clip transition-colors ${
         isHomeHero
           ? "bg-[#FF5200] text-white"
           : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"

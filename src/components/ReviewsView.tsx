@@ -102,7 +102,7 @@ export default function ReviewsView({
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#02060C]/92 via-[#02060C]/75 to-black/35" />
 
-        <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 text-white">
+        <div className="relative z-10 w-full p-6 @sm:p-8 flex flex-col @md:flex-row @md:items-end justify-between gap-4 text-white">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#24963F] text-white text-xs font-extrabold">
@@ -116,10 +116,10 @@ export default function ReviewsView({
                 {activeRest.reviewCount} Verified Ratings
               </span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
               {activeRest.name} · Portion &amp; Review Truth
             </h1>
-            <p className="text-xs sm:text-sm text-white/85 flex items-center gap-1.5">
+            <p className="text-xs @sm:text-sm text-white/85 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#FF5200] shrink-0" />
               <span className="truncate">{activeRest.fullAddress}</span>
             </p>
@@ -172,7 +172,7 @@ export default function ReviewsView({
           <h3 className="font-extrabold text-[#02060C] text-sm">
             Add Verified Student Portion Review for {activeRest.name}
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 @md:grid-cols-3 gap-3">
             <input
               aria-label="Reviewer Name"
               value={author}
@@ -242,9 +242,9 @@ export default function ReviewsView({
       )}
 
       {/* 3. VISUAL DISH PORTION GUIDE + VERIFIED REVIEWS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6">
         {/* Left: Visual Dish Photo Portion Cards */}
-        <div className="lg:col-span-5 bg-white rounded-3xl border border-black/8 p-5 shadow-xs space-y-4 h-fit">
+        <div className="@lg:col-span-5 bg-white rounded-3xl border border-black/8 p-5 shadow-xs space-y-4 h-fit">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-extrabold text-[#02060C] flex items-center gap-2">
               <Utensils className="w-4 h-4 text-[#FF5200]" />
@@ -286,7 +286,7 @@ export default function ReviewsView({
         </div>
 
         {/* Right: Zomato-style Verified Reviews */}
-        <div className="lg:col-span-7 space-y-3.5">
+        <div className="@lg:col-span-7 space-y-3.5">
           {activeRest.reviews.map((rev) => {
             const extra = helpfulVotes[rev.id] || 0;
             const initials = rev.author

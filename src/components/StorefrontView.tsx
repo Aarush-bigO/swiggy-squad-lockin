@@ -71,7 +71,7 @@ function DineoutCard({
     <div
       onClick={onSelect}
       className={`${
-        fluid ? "w-full" : "w-[300px] min-w-[300px] sm:w-[328px] sm:min-w-[328px]"
+        fluid ? "w-full" : "w-[300px] min-w-[300px] @sm:w-[328px] @sm:min-w-[328px]"
       } bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform`}
     >
       <div className="relative h-[192px] overflow-hidden">
@@ -243,9 +243,9 @@ export default function StorefrontView({
   return (
     <div className="bg-white w-full min-w-0 overflow-x-clip">
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
-      <section className="relative w-full bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 sm:px-6">
+      <section className="relative w-full bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 @sm:px-6">
         {/* Official flanking food art from Swiggy CDN */}
-        <div className="hidden lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 xl:w-56">
+        <div className="hidden @lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 @xl:w-56">
           <Image
             src="/images/swiggy/veggies.png"
             alt=""
@@ -254,7 +254,7 @@ export default function StorefrontView({
             className="object-contain object-left"
           />
         </div>
-        <div className="hidden lg:block pointer-events-none absolute -right-8 top-0 bottom-0 w-44 xl:w-56">
+        <div className="hidden @lg:block pointer-events-none absolute -right-8 top-0 bottom-0 w-44 @xl:w-56">
           <Image
             src="/images/swiggy/sushi.png"
             alt=""
@@ -266,17 +266,17 @@ export default function StorefrontView({
 
         <div className="max-w-[1040px] mx-auto relative z-10 space-y-7">
           <div className="text-center max-w-3xl mx-auto space-y-2">
-            <h1 className="text-3xl sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
+            <h1 className="text-3xl @sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
               Lock squad tables, split treats &amp; discover Bhopal&apos;s best spots!
             </h1>
-            <p className="text-sm sm:text-base text-white/90 font-medium">
+            <p className="text-sm @sm:text-base text-white/90 font-medium">
               {restaurants.length} Verified Bhopal Restaurants · Live Google Maps Pins · ₹99 UPI Squad Lock-In
             </p>
           </div>
 
           {/* Centered White Location Selector + Search Pill */}
-          <div className="max-w-[890px] mx-auto flex flex-col sm:flex-row gap-3.5">
-            <div className="sm:w-[330px] h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2 shadow-sm">
+          <div className="max-w-[890px] mx-auto flex flex-col @sm:flex-row gap-3.5">
+            <div className="@sm:w-[330px] h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2 shadow-sm">
               <MapPin className="w-5 h-5 text-[#FF5200] shrink-0" />
               <select
                 aria-label="Select Bhopal Google Maps Location"
@@ -320,7 +320,7 @@ export default function StorefrontView({
           </div>
 
           {/* 3 Rounded White Hero Service Cards matching swiggy.com */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
+          <div className="grid grid-cols-1 @md:grid-cols-3 gap-5 pt-1">
             {/* Card 1: SQUAD LOCK-IN */}
             <div
               onClick={() => onNavigateTab("squad-lockin")}
@@ -424,7 +424,7 @@ export default function StorefrontView({
       </section>
 
       {/* MAIN CONSUMER FLOW */}
-      <div className="max-w-[1140px] w-full mx-auto px-4 sm:px-6 py-12 space-y-14 min-w-0">
+      <div className="max-w-[1140px] w-full mx-auto px-4 @sm:px-6 py-12 space-y-14 min-w-0">
         {/* 2. "Aarush, what's on your mind?" Circular Dish Plates */}
         <section className="space-y-5 min-w-0">
           <div className="flex items-center justify-between">
@@ -511,7 +511,7 @@ export default function StorefrontView({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => onOpenMapModal()}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFEDE3] hover:bg-[#FF5200] text-[#FF5200] hover:text-white text-xs font-bold transition cursor-pointer"
+                className="hidden @sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFEDE3] hover:bg-[#FF5200] text-[#FF5200] hover:text-white text-xs font-bold transition cursor-pointer"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Bhopal Google Map</span>
@@ -636,7 +636,7 @@ export default function StorefrontView({
 
         {/* ROUND 4: FULL 20-RESTAURANT BHOPAL DIRECTORY WITH ZONE FILTER & GOOGLE MAPS */}
         <section className="space-y-5 pt-2 border-t border-black/10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4">
+          <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-4 pt-4">
             <div>
               <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
                 All {restaurants.length} Partner Restaurants across Bhopal
@@ -715,7 +715,7 @@ export default function StorefrontView({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 @md:grid-cols-2 @lg:grid-cols-3 gap-6">
               {filteredDirectory.map((rest) => (
                 <div key={rest.id} className="w-full flex flex-col min-w-0">
                   <DineoutCard
@@ -744,13 +744,13 @@ export default function StorefrontView({
         </section>
 
         {/* 5. WARM STUDIO VOICE AI & MCP BANNER (No harsh black slab) */}
-        <section className="rounded-3xl bg-gradient-to-br from-[#FFEDE3] via-[#FFF6F1] to-white border border-[#FF5200]/20 text-[#02060C] p-7 sm:p-10 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 shadow-sm">
+        <section className="rounded-3xl bg-gradient-to-br from-[#FFEDE3] via-[#FFF6F1] to-white border border-[#FF5200]/20 text-[#02060C] p-7 @sm:p-10 relative overflow-hidden flex flex-col @lg:flex-row items-center justify-between gap-8 shadow-sm">
           <div className="space-y-3 max-w-xl relative z-10">
             <div className="inline-flex items-center gap-2 text-[#FF5200] font-extrabold text-sm">
               <Sparkles className="w-4 h-4" />
               <span>Voice AI + Swiggy MCP Agent (VideoSDK Architecture)</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#02060C]">
+            <h2 className="text-2xl @sm:text-4xl font-extrabold tracking-tight leading-tight text-[#02060C]">
               Speak your mood, Bhopal area &amp; squad budget!
             </h2>
             <p className="text-sm text-[#02060C]/70">
@@ -795,7 +795,7 @@ export default function StorefrontView({
           <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
             Order &amp; Squad Lock-In across Bhopal
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 @sm:grid-cols-2 @md:grid-cols-3 gap-3.5">
             {BHOPAL_ANCHORS.map((a) => (
               <button
                 key={a.id}

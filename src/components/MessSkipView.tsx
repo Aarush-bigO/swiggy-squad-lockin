@@ -52,14 +52,14 @@ export default function MessSkipView({
   return (
     <div className="space-y-7">
       {/* 1. VISUAL CAMPUS PULSE HERO WITH FOOD PLATES */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#FF5200] via-[#F24B00] to-[#FF8748] text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
-          <div className="lg:col-span-7 space-y-3">
+      <div className="rounded-3xl bg-gradient-to-br from-[#FF5200] via-[#F24B00] to-[#FF8748] text-white p-6 @sm:p-8 shadow-md relative overflow-hidden">
+        <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6 items-center relative z-10">
+          <div className="@lg:col-span-7 space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
               <Flame className="w-3.5 h-3.5" />
               <span>Tue–Thu Crowdsourced Hostel Demand Surge</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight leading-tight">
               Mess-Skip Flash Deals across Bhopal
             </h1>
             <p className="text-sm text-[#FFEDE3]">
@@ -85,7 +85,7 @@ export default function MessSkipView({
           </div>
 
           {/* Right Live White Poll Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-white text-[#02060C] p-5 shadow-xl space-y-3.5">
+          <div className="@lg:col-span-5 rounded-3xl bg-white text-[#02060C] p-5 shadow-xl space-y-3.5">
             <div className="flex items-center justify-between text-xs">
               <span className="px-2.5 py-0.5 rounded-full bg-[#FFEDE3] text-[#FF5200] font-extrabold">
                 {IIIT_BHOPAL_CAMPUS.messPoll.dayLabel}
@@ -134,7 +134,7 @@ export default function MessSkipView({
       </div>
 
       {/* 2. ZOMATO/SWIGGY PHOTO FLASH DEAL CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 @md:grid-cols-2 @lg:grid-cols-3 gap-6">
         {dealCafes.map((rest) => {
           const deal = rest.messSkipDeal!;
           const unlocked = skipPct >= deal.triggerThresholdPct;

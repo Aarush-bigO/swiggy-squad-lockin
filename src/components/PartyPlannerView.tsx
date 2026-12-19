@@ -104,14 +104,14 @@ export default function PartyPlannerView({
   return (
     <div className="space-y-7">
       {/* 1. VISUAL HERO + CIRCULAR PRESET CHIPS */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#FF5200] via-[#FF6E29] to-[#FFB26B] text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div className="rounded-3xl bg-gradient-to-br from-[#FF5200] via-[#FF6E29] to-[#FFB26B] text-white p-6 @sm:p-8 shadow-md relative overflow-hidden">
+        <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold">
               <Calculator className="w-3.5 h-3.5" />
               <span>Total Budget + Headcount Party Optimizer</span>
             </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
               Feed the entire squad inside one budget!
             </h1>
             <p className="text-sm text-white/90">
@@ -133,7 +133,7 @@ export default function PartyPlannerView({
         </div>
 
         {/* Circular Food Photo Presets (Zomato Inspiration Style) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 relative z-10">
+        <div className="grid grid-cols-2 @sm:grid-cols-4 gap-3 pt-6 relative z-10">
           {PRESETS.map((p) => {
             const active = headcount === p.headcount && totalBudget === p.totalBudget;
             return (
@@ -172,7 +172,7 @@ export default function PartyPlannerView({
       </div>
 
       {/* 2. INTERACTIVE CONTROLS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-white p-4 border border-black/8 shadow-2xs space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-xs font-bold text-[#02060C]/70 flex items-center gap-1.5">
@@ -241,7 +241,7 @@ export default function PartyPlannerView({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 @md:grid-cols-2 @lg:grid-cols-3 gap-6">
           {plans.map((plan, idx) => (
             <div
               key={plan.restaurant.id}

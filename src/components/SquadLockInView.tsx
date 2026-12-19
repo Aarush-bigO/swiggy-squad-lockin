@@ -278,7 +278,7 @@ export default function SquadLockInView({
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#02060C]/92 via-[#02060C]/75 to-[#FF5200]/65" />
 
-        <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-5 text-white">
+        <div className="relative z-10 w-full p-6 @sm:p-8 flex flex-col @md:flex-row @md:items-end justify-between gap-5 text-white">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5200] text-white text-xs font-extrabold">
@@ -293,7 +293,7 @@ export default function SquadLockInView({
                 {selectedRestaurant.area}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
               {selectedRestaurant.name} · Squad Lock-In
             </h1>
             <p className="text-sm text-white/85 flex items-center gap-1.5">
@@ -369,9 +369,9 @@ export default function SquadLockInView({
       </div>
 
       {/* 3. MAIN SPLIT GRID: CONFIG + LIVE VISUAL SQUAD POOL */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6">
         {/* Left: Table & Lock Config */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="@lg:col-span-5 space-y-4">
           <div className="bg-white rounded-3xl border border-black/8 p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-extrabold text-[#02060C] text-base">
@@ -387,7 +387,7 @@ export default function SquadLockInView({
               <label className="text-xs font-bold text-[#02060C]/65">
                 Available Dineout Slots at {selectedRestaurant.name}
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
                 {selectedRestaurant.slots.map((s) => {
                   const active = squad.slotTime === s.time;
                   return (
@@ -487,7 +487,7 @@ export default function SquadLockInView({
               <div className="text-xs font-bold text-[#02060C]/65">
                 Popular Group Combos Here
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
                 {selectedRestaurant.menu.slice(0, 2).map((m, i) => (
                   <div
                     key={m.id}
@@ -561,9 +561,9 @@ export default function SquadLockInView({
         </div>
 
         {/* Right: Visual Squad UPI Pool + Settlement */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="bg-white rounded-3xl border border-black/8 p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="@lg:col-span-7 space-y-4">
+          <div className="bg-white rounded-3xl border border-black/8 p-5 @sm:p-6 shadow-xs space-y-5">
+            <div className="flex flex-col @sm:flex-row @sm:items-center justify-between gap-3">
               <div>
                 <h2 className="font-extrabold text-[#02060C] text-base flex flex-wrap items-center gap-2">
                   <Users className="w-4 h-4 text-[#FF5200]" />
@@ -616,7 +616,7 @@ export default function SquadLockInView({
             </div>
 
             {/* Member Avatar Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 @md:grid-cols-2 gap-3">
               {squad.members.map((m, idx) => {
                 const isLocked = m.status === "locked" || m.status === "replaced";
                 return (
@@ -701,7 +701,7 @@ export default function SquadLockInView({
           </div>
 
           {/* 3. Checkout Receipt Card */}
-          <div className="bg-white rounded-3xl border border-black/8 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-black/8 p-5 @sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Receipt className="w-5 h-5 text-[#FF5200]" />
