@@ -70,7 +70,7 @@ function DineoutCard({
   return (
     <div
       onClick={onSelect}
-      className={`${fluid ? "w-full" : "w-[300px] min-w-[300px] @sm:w-[328px] @sm:min-w-[328px]"
+      className={`${fluid ? "w-full" : "w-[268px] min-w-[268px] @sm:w-[318px] @sm:min-w-[318px]"
         } bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform`}
     >
       <div className="relative h-[192px] overflow-hidden">
@@ -583,22 +583,20 @@ export default function StorefrontView({
 
         {/* ROUND 1: Discover best restaurants on Dineout */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
-                Round 1 · Top Rated on Dineout in Bhopal
-              </h2>
-              <p className="text-xs text-[#02060C]/60">
-                Sorted by live Bhopal ratings · Distances live from {activeAnchor.label}
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[20px] @sm:text-[24px] font-bold tracking-[-0.02em] text-[#1D1D1F] leading-tight">
+              Top in Bhopal{" "}
+              <span className="hidden @md:inline text-[#6E6E73] font-medium text-[18px]">
+                · Live ratings
+              </span>
+            </h2>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => onOpenMapModal()}
-                className="hidden @sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFEDE3] hover:bg-[#FF5200] text-[#FF5200] hover:text-white text-xs font-bold transition cursor-pointer"
+                className="hidden @md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFEDE3] hover:bg-[#FF5200] text-[#FF5200] hover:text-white text-xs font-bold transition cursor-pointer"
               >
                 <Navigation className="w-3.5 h-3.5" />
-                <span>Bhopal Google Map</span>
+                <span>Map</span>
               </button>
               <button
                 onClick={() => scrollRail(round1Ref, -1)}
@@ -617,7 +615,7 @@ export default function StorefrontView({
             </div>
           </div>
 
-          <div ref={round1Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round1Ref} className="w-full max-w-full min-w-0 flex gap-4 @sm:gap-5 overflow-x-auto no-scrollbar pb-3">
             {round1TopDineout.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -633,35 +631,33 @@ export default function StorefrontView({
 
         {/* ROUND 2: Mess-Skip Tue–Thu Flash Deals */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92 flex items-center gap-2">
-                <Flame className="w-6 h-6 text-[#FF5200]" />
-                <span>Round 2 · Mess-Skip Flash Deals (Tue–Thu)</span>
-              </h2>
-              <p className="text-xs text-[#02060C]/60">
-                Student demand surge unlocked across MP Nagar, 10 No. Market, Kolar &amp; Neelbad
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[20px] @sm:text-[24px] font-bold tracking-[-0.02em] text-[#1D1D1F] flex items-center gap-2 leading-tight">
+              <Flame className="w-5 h-5 text-[#FF5200] shrink-0" />
+              <span>Mess-Skip Deals</span>
+              <span className="hidden @md:inline text-[#6E6E73] font-medium text-[18px]">
+                · Tue–Thu drops
+              </span>
+            </h2>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => scrollRail(round2Ref, -1)}
                 aria-label="Scroll round 2 left"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => scrollRail(round2Ref, 1)}
                 aria-label="Scroll round 2 right"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div ref={round2Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round2Ref} className="w-full max-w-full min-w-0 flex gap-4 @sm:gap-5 overflow-x-auto no-scrollbar pb-3">
             {round2MessSkipCafes.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -677,34 +673,32 @@ export default function StorefrontView({
 
         {/* ROUND 3: Pocket-Friendly Budget Spots (Under ₹375/head) */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
-                Round 3 · Pocket-Friendly Bhopal Hangouts (₹155–₹375/head)
-              </h2>
-              <p className="text-xs text-[#02060C]/60">
-                High portion-truth score cafes verified by Bhopal students
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[20px] @sm:text-[24px] font-bold tracking-[-0.02em] text-[#1D1D1F] leading-tight">
+              Budget Spots{" "}
+              <span className="hidden @md:inline text-[#6E6E73] font-medium text-[18px]">
+                · Under ₹375/head
+              </span>
+            </h2>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => scrollRail(round3Ref, -1)}
                 aria-label="Scroll round 3 left"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => scrollRail(round3Ref, 1)}
                 aria-label="Scroll round 3 right"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div ref={round3Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round3Ref} className="w-full max-w-full min-w-0 flex gap-4 @sm:gap-5 overflow-x-auto no-scrollbar pb-3">
             {round3BudgetAndLate.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -718,17 +712,12 @@ export default function StorefrontView({
           </div>
         </section>
 
-        {/* ROUND 4: FULL 20-RESTAURANT BHOPAL DIRECTORY WITH ZONE FILTER & GOOGLE MAPS */}
-        <section className="space-y-5 pt-2 border-t border-black/10">
-          <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-4 pt-4">
-            <div>
-              <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
-                All {restaurants.length} Partner Restaurants across Bhopal
-              </h2>
-              <p className="text-xs text-[#02060C]/60">
-                Complete street addresses, PIN codes, and real-time GPS distance from {activeAnchor.label}
-              </p>
-            </div>
+        {/* ROUND 4: FULL BHOPAL DIRECTORY */}
+        <section className="space-y-5 pt-2 border-t border-black/8">
+          <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-3 pt-4">
+            <h2 className="text-[20px] @sm:text-[24px] font-bold tracking-[-0.02em] text-[#1D1D1F]">
+              All {restaurants.length} Bhopal Cafes
+            </h2>
 
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="sort-bhopal" className="text-xs font-bold text-[#02060C]/60">

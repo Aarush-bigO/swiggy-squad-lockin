@@ -191,11 +191,11 @@ export default function TopNav({
             onClick={onOpenCart}
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition cursor-pointer outline-none ${
               isHome
-                ? "bg-[#02060C] hover:bg-[#1D1D1F] text-white border-transparent"
+                ? "bg-white hover:bg-white/95 text-[#1D1D1F] border-transparent shadow-xs"
                 : "border-black/15 bg-white hover:border-[#FF5200] text-[#1D1D1F]"
             }`}
           >
-            <ShoppingBag className={`w-3.5 h-3.5 ${isHome ? "text-[#6EE7B7]" : "text-[#FF5200]"}`} />
+            <ShoppingBag className="w-3.5 h-3.5 text-[#FF5200]" />
             <span>Cart</span>
             {cartCount > 0 && (
               <span className="px-1.5 rounded-full bg-[#1BA672] text-white text-[10px]">
