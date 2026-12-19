@@ -9,7 +9,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as { type: "mess_skip" };
+  let body: { type?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   if (body.type === "mess_skip") {
     return NextResponse.json({ messPoll: incrementMessSkipVoteInSqlite() });
   }

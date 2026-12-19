@@ -3,11 +3,17 @@ import { generatePartyPlans } from "@/lib/party-planner";
 import { queryRestaurantsFromSqlite } from "@/lib/sqlite-db";
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as {
-    headcount: number;
-    totalBudget: number;
+  let body: {
+    headcount?: number;
+    totalBudget?: number;
     vegOnly?: boolean;
   };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   const restaurants = queryRestaurantsFromSqlite();
   const plans = generatePartyPlans(restaurants, {
     headcount: Math.max(2, Math.min(20, Number(body.headcount) || 8)),

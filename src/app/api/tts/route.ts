@@ -7,8 +7,14 @@ import { NextRequest, NextResponse } from "next/server";
  */
 export async function POST(req: NextRequest) {
   try {
-    const { text } = (await req.json()) as { text?: string };
-    const cleanText = (text || "").trim().slice(0, 500);
+    let text = "";
+    try {
+      const body = (await req.json()) as { text?: string };
+      text = body?.text || "";
+    } catch {
+      return NextResponse.json({ mode: "web-neural" });
+    }
+    const cleanText = text.trim().slice(0, 500);
     if (!cleanText) {
       return NextResponse.json({ mode: "web-neural" });
     }

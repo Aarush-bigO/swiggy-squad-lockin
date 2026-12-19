@@ -23,11 +23,32 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as { restaurantId: string; review: StudentReview };
-  if (!body?.restaurantId || !body?.review?.comment) {
+  let body: { restaurantId?: string; review?: Partial<StudentReview> };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body?.restaurantId || !body?.review?.comment?.trim() || !body?.review?.portionTruth?.trim()) {
     return NextResponse.json({ error: "Invalid review" }, { status: 400 });
   }
-  const updated = addReviewInSqlite(body.restaurantId, body.review);
+
+  const sanitizedReview: StudentReview = {
+    id: body.review.id || `rev-${Date.now()}`,
+    author: (body.review.author || "Campus Student").trim(),
+    yearBatch: body.review.yearBatch || "Bhopal · Verified Swiggy Order",
+    rating: Math.max(1, Math.min(5, Number(body.review.rating) || 5)),
+    portionTruth: body.review.portionTruth.trim(),
+    actualCostPerHead: Math.max(1, Math.round(Number(body.review.actualCostPerHead) || 200)),
+    comment: body.review.comment.trim(),
+    orderedItem: (body.review.orderedItem || "Group Combo").trim(),
+    verifiedOrder: body.review.verifiedOrder ?? true,
+    helpfulCount: Math.max(1, Number(body.review.helpfulCount) || 1),
+    createdAt: body.review.createdAt || "Just now",
+  };
+
+  const updated = addReviewInSqlite(body.restaurantId, sanitizedReview);
   if (!updated) {
     return NextResponse.json({ error: "Restaurant not found" }, { status: 404 });
   }
@@ -35,7 +56,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const body = (await req.json()) as { reviewId: string };
+  let body: { reviewId?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   if (!body?.reviewId) {
     return NextResponse.json({ error: "Missing reviewId" }, { status: 400 });
   }
@@ -47,10 +74,16 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const body = (await req.json()) as {
-    items: Array<{ restaurantName: string; name: string; qty: number; price: number }>;
-    deliveryAddress: string;
+  let body: {
+    items?: Array<{ restaurantName: string; name: string; qty: number; price: number }>;
+    deliveryAddress?: string;
   };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   const order = createOrderInSqlite(body.items || [], body.deliveryAddress || "Bhopal");
   return NextResponse.json({ order });
 }

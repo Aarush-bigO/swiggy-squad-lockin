@@ -1,29 +1,33 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X, ShoppingBag, Trash2, Users, CheckCircle2 } from "lucide-react";
+import { X, ShoppingBag, Trash2, Users, CheckCircle2, Minus, Plus } from "lucide-react";
 import { CartItem } from "@/lib/types";
 
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
+  onUpdateQuantity: (itemId: string, delta: number) => void;
   onRemoveItem: (itemId: string) => void;
   onClearCart: () => void;
   onSendToSquadLockIn: () => void;
   onPlaceFoodMcpOrder: () => void;
   orderPlaced: boolean;
+  lastOrderId?: string | null;
 }
 
 export default function CartDrawer({
   isOpen,
   onClose,
   items,
+  onUpdateQuantity,
   onRemoveItem,
   onClearCart,
   onSendToSquadLockIn,
   onPlaceFoodMcpOrder,
   orderPlaced,
+  lastOrderId,
 }: CartDrawerProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -39,6 +43,7 @@ export default function CartDrawer({
   const subtotal = items.reduce((s, x) => s + x.item.price * x.quantity, 0);
   const gst = Math.round(subtotal * 0.05);
   const total = subtotal + gst;
+  const distinctRestaurants = new Set(items.map((i) => i.restaurantId)).size;
 
   return (
     <div
@@ -80,6 +85,11 @@ export default function CartDrawer({
               <div className="text-base font-extrabold text-[#02060C]">
                 Order Staged via Swiggy Food MCP!
               </div>
+              {lastOrderId && (
+                <div className="inline-block px-3 py-1 rounded-full bg-[#E6F7F0] text-[#1BA672] text-xs font-mono font-bold">
+                  {lastOrderId}
+                </div>
+              )}
               <p className="text-xs text-[#02060C]/65">
                 Synced to your selected Bhopal address &amp; logged in Live Swiggy Connections.
               </p>
@@ -92,36 +102,62 @@ export default function CartDrawer({
               </p>
             </div>
           ) : (
-            items.map((c) => (
-              <div
-                key={c.item.id}
-                className="p-3.5 rounded-2xl bg-white border border-black/8 flex items-center justify-between gap-2 shadow-2xs"
-              >
-                <div className="min-w-0">
-                  <div className="text-[10px] font-extrabold text-[#FF5200]">
-                    {c.restaurantName}
+            <>
+              {distinctRestaurants > 1 && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] font-semibold text-amber-900">
+                  Items from {distinctRestaurants} outlets in cart. Squad Lock-In will reserve a table at {items[0].restaurantName}.
+                </div>
+              )}
+              {items.map((c) => (
+                <div
+                  key={c.item.id}
+                  className="p-3.5 rounded-2xl bg-white border border-black/8 flex items-center justify-between gap-2 shadow-2xs"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-extrabold text-[#FF5200]">
+                      {c.restaurantName}
+                    </div>
+                    <div className="text-xs font-extrabold text-[#02060C] truncate">
+                      {c.item.name}
+                    </div>
+                    <div className="text-[11px] text-[#02060C]/55">
+                      ₹{c.item.price} each · Serves {Number((c.item.serves * c.quantity).toFixed(1))}
+                    </div>
                   </div>
-                  <div className="text-xs font-extrabold text-[#02060C] truncate">
-                    {c.quantity}× {c.item.name}
-                  </div>
-                  <div className="text-[11px] text-[#02060C]/55">
-                    ₹{c.item.price} each · Serves {c.item.serves * c.quantity}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center rounded-lg border border-black/15 bg-[#FAFAFA]">
+                      <button
+                        onClick={() => onUpdateQuantity(c.item.id, -1)}
+                        aria-label={`Decrease ${c.item.name}`}
+                        className="p-1 text-[#02060C]/70 hover:text-[#FF5200] cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="px-1.5 text-xs font-extrabold text-[#02060C]">
+                        {c.quantity}
+                      </span>
+                      <button
+                        onClick={() => onUpdateQuantity(c.item.id, 1)}
+                        aria-label={`Increase ${c.item.name}`}
+                        className="p-1 text-[#02060C]/70 hover:text-[#1BA672] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <span className="text-xs font-extrabold text-[#02060C] min-w-[44px] text-right">
+                      ₹{c.item.price * c.quantity}
+                    </span>
+                    <button
+                      onClick={() => onRemoveItem(c.item.id)}
+                      aria-label={`Remove ${c.item.name}`}
+                      className="p-1.5 rounded-lg text-[#02060C]/45 hover:text-rose-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-extrabold text-[#02060C]">
-                    ₹{c.item.price * c.quantity}
-                  </span>
-                  <button
-                    onClick={() => onRemoveItem(c.item.id)}
-                    aria-label={`Remove ${c.item.name}`}
-                    className="p-1.5 rounded-lg text-[#02060C]/45 hover:text-rose-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))
+              ))}
+            </>
           )}
         </div>
 

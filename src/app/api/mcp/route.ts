@@ -1,110 +1,220 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SWIGGY_MCP_ENDPOINTS } from "@/lib/swiggy-mcp";
+import { executeSquadMcpTool, SQUAD_MCP_TOOLS } from "@/lib/squad-mcp-server";
+import { appendMcpLogToSqlite, getMcpLogsFromSqlite } from "@/lib/sqlite-db";
+import {
+  callOfficialSwiggyMcp,
+  listOfficialSwiggyTools,
+  OFFICIAL_SWIGGY_MCP_SERVERS,
+  OfficialSwiggyServerName,
+  probeSwiggyEndpoints,
+} from "@/lib/swiggy-mcp-client";
+import { McpToolTrace, SwiggyMode } from "@/lib/types";
+
+function extractToolSummary(result: unknown, fallback: string): string {
+  if (!result || typeof result !== "object") return fallback;
+  const r = result as {
+    content?: Array<{ type?: string; text?: string }>;
+    tools?: Array<{ name?: string }>;
+    summary?: string;
+  };
+  if (Array.isArray(r.tools)) {
+    return `Discovered ${r.tools.length} official Swiggy MCP tools.`;
+  }
+  if (r.summary) return r.summary;
+  const firstText = r.content?.find((c) => c.type === "text")?.text;
+  if (firstText) {
+    return firstText.replace(/\s+/g, " ").slice(0, 180);
+  }
+  return fallback;
+}
 
 /**
- * Probes official Swiggy MCP HTTP endpoints (https://mcp.swiggy.com/*)
- * to report live connectivity / OAuth 2.0 discovery status without exposing CORS issues.
+ * Probes official Swiggy MCP HTTP endpoints (https://mcp.swiggy.com/*),
+ * exposes OAuth status, discovered tools, and persisted SQLite MCP logs.
  */
-export async function GET() {
-  const targets = [
-    { name: "swiggy-food", url: SWIGGY_MCP_ENDPOINTS["swiggy-food"] },
-    { name: "swiggy-dineout", url: SWIGGY_MCP_ENDPOINTS["swiggy-dineout"] },
-    { name: "swiggy-instamart", url: SWIGGY_MCP_ENDPOINTS["swiggy-instamart"] },
-  ];
+export async function GET(req: NextRequest) {
+  const includeTools = req.nextUrl.searchParams.get("tools") === "1";
+  const includeLogs = req.nextUrl.searchParams.get("logs") !== "0";
 
-  const results = await Promise.all(
-    targets.map(async (t) => {
-      try {
-        const res = await fetch(t.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            method: "initialize",
-            params: {
-              protocolVersion: "2024-11-05",
-              capabilities: {},
-              clientInfo: { name: "swiggy-squad-lockin", version: "1.0.0" },
-            },
-          }),
-          signal: AbortSignal.timeout(4000),
-        });
-        return {
-          name: t.name,
-          url: t.url,
-          status: res.status,
-          authRequired: res.status === 401 || res.status === 403,
-        };
-      } catch {
-        return {
-          name: t.name,
-          url: t.url,
-          status: "unreachable",
-          authRequired: true,
-        };
-      }
-    })
-  );
+  const probe = await probeSwiggyEndpoints();
+  const official = includeTools
+    ? await listOfficialSwiggyTools()
+    : { connected: probe.authenticated, tools: [], errors: {} };
+  const traces = includeLogs ? getMcpLogsFromSqlite(30) : [];
 
   return NextResponse.json({
-    reachable: results.some((r) => typeof r.status === "number"),
-    requiresOAuth: true,
-    endpoints: results,
+    ...probe,
     oauthManifestUrl: "https://github.com/Swiggy/swiggy-mcp-server-manifest",
+    voiceAgentRepoUrl:
+      "https://github.com/DeepBhupatkar/swiggy-voice-ai-agent-videosdk-mcp",
+    squadMcpEndpoint: "/api/mcp/squad",
+    squadTools: SQUAD_MCP_TOOLS.map((t) => ({
+      name: t.name,
+      server: t.server,
+      description: t.description,
+      inputSchema: t.inputSchema,
+    })),
+    officialTools: official.tools,
+    officialToolErrors: official.errors,
+    traces,
   });
 }
 
 export async function POST(req: NextRequest) {
+  let body: {
+    server?: McpToolTrace["server"];
+    endpointUrl?: string;
+    method?: "tools/list" | "tools/call";
+    toolName?: string;
+    arguments?: Record<string, unknown>;
+    bearerToken?: string;
+    mode?: SwiggyMode;
+  };
   try {
-    const body = await req.json();
-    const { endpointUrl, toolName, arguments: args, bearerToken } = body as {
-      endpointUrl?: string;
-      toolName: string;
-      arguments?: Record<string, unknown>;
-      bearerToken?: string;
-    };
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
 
-    if (!endpointUrl || !bearerToken) {
-      return NextResponse.json({
-        mode: "demo-fallback",
-        message: "Swiggy OAuth bearer token not supplied; executed via local IIIT Bhopal MCP simulator.",
+  const server: McpToolTrace["server"] = body.server || "swiggy-dineout";
+  const toolName = body.toolName || "get_saved_locations";
+  const args = body.arguments ?? {};
+  const mode: SwiggyMode = body.mode || "demo";
+  const rpcMethod = body.method || "tools/call";
+
+  const resolvedEndpoint =
+    body.endpointUrl ||
+    (server === "squad-protocol"
+      ? "/api/mcp/squad"
+      : OFFICIAL_SWIGGY_MCP_SERVERS[server as OfficialSwiggyServerName]);
+
+  const officialUrls = Object.values(OFFICIAL_SWIGGY_MCP_SERVERS) as string[];
+  if (
+    body.endpointUrl &&
+    body.endpointUrl !== "/api/mcp/squad" &&
+    !officialUrls.includes(body.endpointUrl)
+  ) {
+    return NextResponse.json({ error: "Invalid Swiggy MCP endpoint" }, { status: 400 });
+  }
+
+  // Try official Swiggy MCP when in Live MCP mode targeting a Swiggy service
+  if (
+    mode === "live-mcp" &&
+    server !== "squad-protocol" &&
+    officialUrls.includes(resolvedEndpoint)
+  ) {
+    const liveRes = await callOfficialSwiggyMcp({
+      endpointUrl: resolvedEndpoint,
+      method: rpcMethod,
+      toolName,
+      arguments: args,
+      overrideBearerToken: body.bearerToken,
+    });
+
+    if (liveRes.ok) {
+      const summary = extractToolSummary(
+        liveRes.result,
+        `Executed ${toolName} on live ${server} (${resolvedEndpoint}).`
+      );
+      const trace: McpToolTrace = {
+        id: `mcp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString("en-IN", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+        server,
+        endpoint: resolvedEndpoint,
         toolName,
-        arguments: args ?? {},
+        mode: "live-mcp",
+        requestPayload: args,
+        responseSummary: summary,
+        responsePreview: JSON.stringify(liveRes.result, null, 2).slice(0, 1800),
+        latencyMs: liveRes.latencyMs,
+        status: "success",
+      };
+      appendMcpLogToSqlite(trace);
+      return NextResponse.json({
+        mode: "live-mcp",
+        status: liveRes.status,
+        trace,
+        result: liveRes.result,
       });
     }
 
-    const allowed = Object.values(SWIGGY_MCP_ENDPOINTS) as string[];
-    if (!allowed.includes(endpointUrl)) {
-      return NextResponse.json({ error: "Invalid Swiggy MCP endpoint" }, { status: 400 });
-    }
+    // Fallback gracefully to local Squad Lock-In MCP simulator with explicit fallback notice
+    const fallbackExec =
+      rpcMethod === "tools/list"
+        ? {
+            server,
+            summary: `Live ${server} needs Swiggy OAuth (${liveRes.error}). Returned ${SQUAD_MCP_TOOLS.length} local Squad MCP tools.`,
+            data: { tools: SQUAD_MCP_TOOLS },
+          }
+        : executeSquadMcpTool(toolName, args, "live-mcp");
 
-    const upstream = await fetch(endpointUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json, text/event-stream",
-        Authorization: `Bearer ${bearerToken}`,
-      },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: Date.now(),
-        method: "tools/call",
-        params: { name: toolName, arguments: args ?? {} },
+    const fallbackTrace: McpToolTrace = {
+      id: `mcp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toLocaleTimeString("en-IN", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
       }),
-      signal: AbortSignal.timeout(8000),
-    });
+      server: fallbackExec.server,
+      endpoint: `${resolvedEndpoint} -> /api/mcp/squad`,
+      toolName,
+      mode: "live-mcp",
+      requestPayload: args,
+      responseSummary: `${fallbackExec.summary} [Fallback: ${liveRes.error || "OAuth required"}]`,
+      responsePreview: JSON.stringify(fallbackExec.data, null, 2).slice(0, 1500),
+      latencyMs: liveRes.latencyMs,
+      status: "fallback",
+    };
+    appendMcpLogToSqlite(fallbackTrace);
 
-    const text = await upstream.text();
     return NextResponse.json({
-      mode: upstream.ok ? "live-mcp" : "demo-fallback",
-      status: upstream.status,
-      raw: text.slice(0, 2000),
+      mode: "demo-fallback",
+      status: liveRes.status,
+      error: liveRes.error,
+      trace: fallbackTrace,
+      result: fallbackExec.data,
     });
-  } catch (err) {
-    return NextResponse.json(
-      { mode: "demo-fallback", error: String(err) },
-      { status: 200 }
-    );
   }
+
+  // Local Squad Lock-In MCP execution (persists to SQLite + logs to mcp_logs)
+  const localExec =
+    rpcMethod === "tools/list"
+      ? {
+          server,
+          summary: `Listed ${SQUAD_MCP_TOOLS.length} Squad Lock-In MCP tools.`,
+          data: { tools: SQUAD_MCP_TOOLS },
+        }
+      : executeSquadMcpTool(toolName, args, mode);
+
+  const trace: McpToolTrace = {
+    id: `mcp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    timestamp: new Date().toLocaleTimeString("en-IN", {
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
+    server: localExec.server,
+    endpoint: "/api/mcp/squad",
+    toolName,
+    mode,
+    requestPayload: args,
+    responseSummary: localExec.summary,
+    responsePreview: JSON.stringify(localExec.data, null, 2).slice(0, 1500),
+    latencyMs: 12,
+    status: "success",
+  };
+
+  return NextResponse.json({
+    mode: "demo",
+    status: 200,
+    trace,
+    result: localExec.data,
+  });
 }

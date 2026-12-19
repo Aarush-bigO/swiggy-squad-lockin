@@ -18,6 +18,7 @@ interface ReviewsViewProps {
   selectedRestaurantId: string;
   onSelectRestaurant: (id: string) => void;
   onAddReview: (restaurantId: string, review: StudentReview) => void;
+  onUpvoteHelpful: (restaurantId: string, reviewId: string) => void;
   onLogMcp: (toolName: string, payload: Record<string, unknown>, summary: string) => void;
 }
 
@@ -41,19 +42,30 @@ export default function ReviewsView({
   selectedRestaurantId,
   onSelectRestaurant,
   onAddReview,
+  onUpvoteHelpful,
   onLogMcp,
 }: ReviewsViewProps) {
   const [showForm, setShowForm] = useState(false);
   const [author, setAuthor] = useState("Aarush (Bhopal Student)");
-  const [orderedItem, setOrderedItem] = useState("");
+  const [orderedItemState, setOrderedItemState] = useState<{ restId: string; value: string }>({
+    restId: "",
+    value: "",
+  });
   const [portionTruth, setPortionTruth] = useState("");
-  const [actualCostPerHead, setActualCostPerHead] = useState(250);
+  const [costState, setCostState] = useState<{ restId: string; value: number }>({
+    restId: "",
+    value: 250,
+  });
   const [comment, setComment] = useState("");
   const [rating, setRating] = useState(5);
-  const [helpfulVotes, setHelpfulVotes] = useState<Record<string, number>>({});
 
   const activeRest =
     restaurants.find((r) => r.id === selectedRestaurantId) || restaurants[0];
+
+  const orderedItem =
+    orderedItemState.restId === activeRest.id ? orderedItemState.value : "";
+  const actualCostPerHead =
+    costState.restId === activeRest.id ? costState.value : activeRest.costPerPerson;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +77,7 @@ export default function ReviewsView({
       yearBatch: "Bhopal · Verified Swiggy Order",
       rating,
       portionTruth: portionTruth.trim(),
-      actualCostPerHead,
+      actualCostPerHead: Math.max(1, actualCostPerHead || activeRest.costPerPerson),
       comment: comment.trim(),
       orderedItem: orderedItem.trim() || activeRest.menu[0]?.name || "Group Combo",
       verifiedOrder: true,
@@ -78,13 +90,14 @@ export default function ReviewsView({
       "dineout_submit_portion_review",
       {
         restaurant_id: activeRest.id,
-        actual_cost_per_head: actualCostPerHead,
+        actual_cost_per_head: newRev.actualCostPerHead,
         portion_truth: newRev.portionTruth,
       },
-      `Published verified review for ${activeRest.name} (₹${actualCostPerHead}/head).`
+      `Published verified review for ${activeRest.name} (₹${newRev.actualCostPerHead}/head).`
     );
 
     setShowForm(false);
+    setOrderedItemState({ restId: activeRest.id, value: "" });
     setPortionTruth("");
     setComment("");
   };
@@ -137,7 +150,7 @@ export default function ReviewsView({
 
       {/* 2. VISUAL PHOTO CAFE PICKER STRIP */}
       <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-        {restaurants.slice(0, 12).map((r) => {
+        {restaurants.map((r) => {
           const active = r.id === activeRest.id;
           return (
             <button
@@ -186,7 +199,9 @@ export default function ReviewsView({
               name="reviewDish"
               aria-label="Dish Ordered"
               value={orderedItem}
-              onChange={(e) => setOrderedItem(e.target.value)}
+              onChange={(e) =>
+                setOrderedItemState({ restId: activeRest.id, value: e.target.value })
+              }
               placeholder="Dish / Combo ordered"
               className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
@@ -195,8 +210,11 @@ export default function ReviewsView({
               name="reviewCost"
               aria-label="Actual Cost Per Head"
               type="number"
+              min={1}
               value={actualCostPerHead}
-              onChange={(e) => setActualCostPerHead(Number(e.target.value))}
+              onChange={(e) =>
+                setCostState({ restId: activeRest.id, value: Number(e.target.value) })
+              }
               placeholder="Actual ₹ per person"
               className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
@@ -296,7 +314,6 @@ export default function ReviewsView({
         {/* Right: Zomato-style Verified Reviews */}
         <div className="@lg:col-span-7 space-y-3.5">
           {activeRest.reviews.map((rev) => {
-            const extra = helpfulVotes[rev.id] || 0;
             const initials = rev.author
               .split(" ")
               .map((w) => w[0])
@@ -357,21 +374,11 @@ export default function ReviewsView({
                 <p className="text-sm text-[#02060C]/80 leading-relaxed">{rev.comment}</p>
 
                 <button
-                  onClick={() => {
-                    setHelpfulVotes((prev) => ({
-                      ...prev,
-                      [rev.id]: (prev[rev.id] || 0) + 1,
-                    }));
-                    fetch("/api/reviews", {
-                      method: "PUT",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ reviewId: rev.id }),
-                    }).catch(() => {});
-                  }}
+                  onClick={() => onUpvoteHelpful(activeRest.id, rev.id)}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#02060C]/55 hover:text-[#FF5200] cursor-pointer"
                 >
                   <ThumbsUp className="w-3.5 h-3.5" />
-                  <span>Helpful ({rev.helpfulCount + extra})</span>
+                  <span>Helpful ({rev.helpfulCount})</span>
                 </button>
               </div>
             );
