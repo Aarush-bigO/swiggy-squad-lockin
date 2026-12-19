@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   Star,
   BadgeCheck,
   ThumbsUp,
   Scale,
   PlusCircle,
-  IndianRupee,
+  MapPin,
+  Utensils,
 } from "lucide-react";
 import { Restaurant, StudentReview } from "@/lib/types";
 
@@ -19,6 +21,21 @@ interface ReviewsViewProps {
   onLogMcp: (toolName: string, payload: Record<string, unknown>, summary: string) => void;
 }
 
+function getDishImg(name: string): string {
+  const n = name.toLowerCase();
+  if (n.includes("pizza")) return "/images/food/pizzas.jpg";
+  if (n.includes("biryani")) return "/images/food/biryani.jpg";
+  if (n.includes("burger")) return "/images/food/burgers.jpg";
+  if (n.includes("sandwich")) return "/images/food/sandwich.jpg";
+  if (n.includes("dosa")) return "/images/food/dosa.jpg";
+  if (n.includes("momo")) return "/images/food/momos.jpg";
+  if (n.includes("noodle") || n.includes("chowmein")) return "/images/food/noodles.jpg";
+  if (n.includes("coffee") || n.includes("chai") || n.includes("mojito")) return "/images/food/coffee.jpg";
+  if (n.includes("cake") || n.includes("tiramisu")) return "/images/food/cakes.jpg";
+  if (n.includes("paneer") || n.includes("tikka")) return "/images/food/paneer.jpg";
+  return "/images/food/thali.jpg";
+}
+
 export default function ReviewsView({
   restaurants,
   selectedRestaurantId,
@@ -27,7 +44,7 @@ export default function ReviewsView({
   onLogMcp,
 }: ReviewsViewProps) {
   const [showForm, setShowForm] = useState(false);
-  const [author, setAuthor] = useState("Aarush (IIIT Bhopal)");
+  const [author, setAuthor] = useState("Aarush (Bhopal Student)");
   const [orderedItem, setOrderedItem] = useState("");
   const [portionTruth, setPortionTruth] = useState("");
   const [actualCostPerHead, setActualCostPerHead] = useState(250);
@@ -45,7 +62,7 @@ export default function ReviewsView({
     const newRev: StudentReview = {
       id: `rev-${Date.now()}`,
       author: author.trim() || "Campus Student",
-      yearBatch: "IIIT Bhopal · Verified",
+      yearBatch: "Bhopal · Verified Swiggy Order",
       rating,
       portionTruth: portionTruth.trim(),
       actualCostPerHead,
@@ -64,7 +81,7 @@ export default function ReviewsView({
         actual_cost_per_head: actualCostPerHead,
         portion_truth: newRev.portionTruth,
       },
-      `Published verified campus review for ${activeRest.name} (₹${actualCostPerHead}/head).`
+      `Published verified review for ${activeRest.name} (₹${actualCostPerHead}/head).`
     );
 
     setShowForm(false);
@@ -73,46 +90,74 @@ export default function ReviewsView({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0EAF79]/10 text-[#0EAF79] text-xs font-bold mb-2">
-            <Scale className="w-3.5 h-3.5" />
-            <span>Feature #2 · Public Reviews & Portion Truth (Closing the Zomato Gap)</span>
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Real Portion Truth & Campus Reviews
-          </h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Sirf 4.5★ rating kaafi nahi — dekho ek plate sach me kitne students ko bhar deti hai aur actual ₹ per person kitna padta hai.
-          </p>
-        </div>
+    <div className="space-y-7">
+      {/* 1. ZOMATO-STYLE RESTAURANT PHOTO HEADER */}
+      <div className="relative rounded-3xl overflow-hidden shadow-lg min-h-[210px] flex items-end">
+        <Image
+          src={activeRest.imagePath}
+          alt={activeRest.name}
+          fill
+          sizes="(max-width: 1140px) 100vw, 1140px"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#02060C]/92 via-[#02060C]/75 to-black/35" />
 
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FF5200] hover:bg-[#e54900] text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>{showForm ? "Close Form" : "Write Portion Review"}</span>
-        </button>
+        <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 text-white">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#24963F] text-white text-xs font-extrabold">
+                <Scale className="w-3.5 h-3.5" />
+                Portion Truth {activeRest.portionScore}/5
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#256FEF] text-white text-xs font-extrabold">
+                Real Cost: ₹{activeRest.costPerPerson} for one
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
+                {activeRest.reviewCount} Verified Ratings
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+              {activeRest.name} · Portion &amp; Review Truth
+            </h1>
+            <p className="text-xs sm:text-sm text-white/85 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-[#FF5200] shrink-0" />
+              <span className="truncate">{activeRest.fullAddress}</span>
+            </p>
+          </div>
+
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF5200] hover:bg-[#e54900] text-white text-xs font-extrabold shadow transition cursor-pointer shrink-0"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>{showForm ? "Close Form" : "Write Portion Review"}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Restaurant Selector Pills */}
-      <div className="flex flex-wrap gap-2">
-        {restaurants.map((r) => {
+      {/* 2. VISUAL PHOTO CAFE PICKER STRIP */}
+      <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+        {restaurants.slice(0, 12).map((r) => {
           const active = r.id === activeRest.id;
           return (
             <button
               key={r.id}
               onClick={() => onSelectRestaurant(r.id)}
-              className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+              className={`min-w-[190px] rounded-2xl p-2 border-2 flex items-center gap-2.5 text-left transition cursor-pointer bg-white ${
                 active
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-[#FF5200]"
+                  ? "border-[#FF5200] bg-[#FFEDE3]/40 shadow-xs"
+                  : "border-black/8 hover:border-[#FF5200]/50"
               }`}
             >
-              {r.name} · Portion {r.portionScore}/5
+              <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0">
+                <Image src={r.imagePath} alt={r.name} fill sizes="44px" className="object-cover" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-[#02060C] truncate">{r.name}</div>
+                <div className="text-[11px] font-bold text-[#24963F]">
+                  Portion {r.portionScore}/5 · ₹{r.costPerPerson}
+                </div>
+              </div>
             </button>
           );
         })}
@@ -122,59 +167,64 @@ export default function ReviewsView({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border-2 border-[#FF5200]/30 p-5 shadow-xs space-y-4"
+          className="bg-white rounded-3xl border-2 border-[#FF5200]/30 p-5 shadow-xs space-y-4"
         >
-          <h3 className="font-bold text-slate-900 text-sm">
+          <h3 className="font-extrabold text-[#02060C] text-sm">
             Add Verified Student Portion Review for {activeRest.name}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
+              aria-label="Reviewer Name"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="Your Name"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+              className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
             <input
+              aria-label="Dish Ordered"
               value={orderedItem}
               onChange={(e) => setOrderedItem(e.target.value)}
               placeholder="Dish / Combo ordered"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+              className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
             <input
+              aria-label="Actual Cost Per Head"
               type="number"
               value={actualCostPerHead}
               onChange={(e) => setActualCostPerHead(Number(e.target.value))}
               placeholder="Actual ₹ per person"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+              className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
           </div>
           <input
+            aria-label="Portion Reality"
             value={portionTruth}
             onChange={(e) => setPortionTruth(e.target.value)}
             placeholder='Portion Reality (e.g. "1 Full Handi + 6 Naans fed 3 people completely")'
             required
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+            className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
           />
           <textarea
+            aria-label="Review Comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Honest feedback for fellow IIIT Bhopal students..."
+            placeholder="Honest feedback for fellow Bhopal students..."
             rows={2}
             required
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-xs"
           />
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold">
+            <div className="flex items-center gap-2 text-xs font-bold">
               <span>Rating:</span>
               {[3, 4, 5].map((n) => (
                 <button
                   type="button"
                   key={n}
                   onClick={() => setRating(n)}
-                  className={`px-2.5 py-1 rounded-lg border cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg border cursor-pointer ${
                     rating === n
-                      ? "bg-[#FF5200] text-white border-[#FF5200]"
-                      : "bg-slate-50 text-slate-700"
+                      ? "bg-[#24963F] text-white border-[#24963F]"
+                      : "bg-slate-50 text-[#02060C]"
                   }`}
                 >
                   {n}★
@@ -183,7 +233,7 @@ export default function ReviewsView({
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-[#0EAF79] text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#FF5200] text-white text-xs font-extrabold cursor-pointer"
             >
               Publish Review
             </button>
@@ -191,85 +241,112 @@ export default function ReviewsView({
         </form>
       )}
 
-      {/* Restaurant Scorecards + Reviews */}
+      {/* 3. VISUAL DISH PORTION GUIDE + VERIFIED REVIEWS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900">{activeRest.name}</h2>
-            <p className="text-xs text-slate-500">{activeRest.area}</p>
+        {/* Left: Visual Dish Photo Portion Cards */}
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-black/8 p-5 shadow-xs space-y-4 h-fit">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-[#02060C] flex items-center gap-2">
+              <Utensils className="w-4 h-4 text-[#FF5200]" />
+              <span>Dish-Level Portion Guide</span>
+            </h2>
+            <span className="text-xs font-bold text-[#24963F]">
+              {activeRest.portionScore}/5 Score
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-[#FFEDE3]/70 p-3">
-              <div className="text-[11px] font-semibold text-slate-600">Portion Score</div>
-              <div className="text-2xl font-black text-[#FF5200]">{activeRest.portionScore}/5</div>
-            </div>
-            <div className="rounded-xl bg-[#0EAF79]/10 p-3">
-              <div className="text-[11px] font-semibold text-slate-600">Real Cost/Person</div>
-              <div className="text-2xl font-black text-[#0EAF79] flex items-center">
-                <IndianRupee className="w-4 h-4" />
-                {activeRest.costPerPerson}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-1">
-            <div className="text-xs font-bold text-slate-700">Dish Portion Guide</div>
-            {activeRest.menu.slice(0, 4).map((m) => (
+          <div className="space-y-3">
+            {activeRest.menu.map((m) => (
               <div
                 key={m.id}
-                className="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs"
+                className="rounded-2xl bg-[#FAFAFA] border border-black/8 p-3 flex items-center gap-3"
               >
-                <div className="font-bold text-slate-900 flex justify-between gap-2">
-                  <span>{m.name}</span>
-                  <span className="text-[#FF5200] shrink-0">Serves {m.serves}</span>
+                <div className="relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-black/10">
+                  <Image
+                    src={getDishImg(m.name)}
+                    alt={m.name}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{m.portionNote}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-extrabold text-[#02060C] truncate">{m.name}</div>
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#FFEDE3] text-[#FF5200] text-[10px] font-extrabold">
+                      Serves {m.serves}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-[#02060C]/75 mt-0.5">₹{m.price}</div>
+                  <div className="text-[11px] text-[#02060C]/55 truncate">{m.portionNote}</div>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-8 space-y-3">
+        {/* Right: Zomato-style Verified Reviews */}
+        <div className="lg:col-span-7 space-y-3.5">
           {activeRest.reviews.map((rev) => {
             const extra = helpfulVotes[rev.id] || 0;
+            const initials = rev.author
+              .split(" ")
+              .map((w) => w[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
             return (
               <div
                 key={rev.id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"
+                className="bg-white rounded-3xl border border-black/8 p-5 shadow-xs space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 text-sm">{rev.author}</span>
-                      {rev.verifiedOrder && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0EAF79]/10 text-[#0EAF79] text-[10px] font-bold">
-                          <BadgeCheck className="w-3 h-3" /> Verified Swiggy Order
-                        </span>
-                      )}
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#FF5200] text-white flex items-center justify-center text-xs font-extrabold shrink-0">
+                      {initials}
                     </div>
-                    <div className="text-[11px] text-slate-500">
-                      {rev.yearBatch} · {rev.createdAt} · Ordered:{" "}
-                      <span className="font-semibold text-slate-700">{rev.orderedItem}</span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-[#02060C] text-sm">{rev.author}</span>
+                        {rev.verifiedOrder && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F7F0] text-[#1BA672] text-[10px] font-extrabold">
+                            <BadgeCheck className="w-3 h-3" /> Verified Order
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-[#02060C]/55">
+                        {rev.yearBatch} · {rev.createdAt}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0EAF79] text-white text-xs font-extrabold">
-                    <Star className="w-3.5 h-3.5 fill-white" />
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#24963F] text-white text-xs font-extrabold shrink-0">
                     <span>{rev.rating}</span>
+                    <Star className="w-3 h-3 fill-white" />
                   </div>
                 </div>
 
-                {/* Portion Truth Highlight Pill */}
-                <div className="rounded-xl bg-[#FFEDE3]/70 border border-[#FF5200]/20 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[#FF5200]">
-                    Portion Truth: {rev.portionTruth}
-                  </span>
-                  <span className="font-extrabold text-slate-900">
-                    Actual Spend: ₹{rev.actualCostPerHead}/person
-                  </span>
+                {/* Dish Tag + Portion Truth Callout */}
+                <div className="rounded-2xl bg-[#FFEDE3]/70 border border-[#FF5200]/20 p-3 flex items-center gap-3">
+                  <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0">
+                    <Image
+                      src={getDishImg(rev.orderedItem)}
+                      alt={rev.orderedItem}
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-extrabold text-[#FF5200]">
+                      Portion Truth: {rev.portionTruth}
+                    </div>
+                    <div className="text-[11px] font-bold text-[#02060C]/75">
+                      Ordered: {rev.orderedItem} · Actual Spend: ₹{rev.actualCostPerHead}/head
+                    </div>
+                  </div>
                 </div>
 
-                <p className="text-sm text-slate-700">{rev.comment}</p>
+                <p className="text-sm text-[#02060C]/80 leading-relaxed">{rev.comment}</p>
 
                 <button
                   onClick={() =>
@@ -278,7 +355,7 @@ export default function ReviewsView({
                       [rev.id]: (prev[rev.id] || 0) + 1,
                     }))
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#FF5200] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#02060C]/55 hover:text-[#FF5200] cursor-pointer"
                 >
                   <ThumbsUp className="w-3.5 h-3.5" />
                   <span>Helpful ({rev.helpfulCount + extra})</span>
