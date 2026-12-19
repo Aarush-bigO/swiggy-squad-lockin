@@ -150,6 +150,10 @@ function DineoutCard({
             Lock ₹99
           </span>
         </div>
+
+        <div className="rounded-lg bg-[#E6F7F0] text-[#1BA672] px-2.5 py-1.5 text-[11px] font-bold truncate">
+          {rest.bankOffer}
+        </div>
       </div>
     </div>
   );
@@ -232,25 +236,25 @@ export default function StorefrontView({
     <div className="bg-[#F5F5F7] w-full min-w-0 overflow-x-clip">
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
       <section className="relative w-full bg-[#FF5200] overflow-hidden pt-7 pb-12 px-4 @sm:px-6">
-        {/* Official flanking food art from Swiggy CDN */}
-        <div className="hidden @lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 @xl:w-56">
+        {/* Official flanking food art from Swiggy CDN (visible on both mobile & desktop) */}
+        <div className="pointer-events-none absolute -left-5 -top-2 @lg:top-0 @lg:-left-8 bottom-auto @lg:bottom-0 w-24 h-28 @lg:h-auto @lg:w-44 @xl:w-56 opacity-90 @lg:opacity-100">
           <Image
             src="/images/swiggy/veggies.png"
             alt=""
             fill
             priority
-            sizes="224px"
-            className="object-contain object-left"
+            sizes="(max-width: 1024px) 96px, 224px"
+            className="object-contain object-left-top @lg:object-left"
           />
         </div>
-        <div className="hidden @lg:block pointer-events-none absolute -right-8 top-0 bottom-0 w-44 @xl:w-56">
+        <div className="pointer-events-none absolute -right-5 -top-2 @lg:top-0 @lg:-right-8 bottom-auto @lg:bottom-0 w-24 h-28 @lg:h-auto @lg:w-44 @xl:w-56 opacity-90 @lg:opacity-100">
           <Image
             src="/images/swiggy/sushi.png"
             alt=""
             fill
             priority
-            sizes="224px"
-            className="object-contain object-right"
+            sizes="(max-width: 1024px) 96px, 224px"
+            className="object-contain object-right-top @lg:object-right"
           />
         </div>
 
@@ -313,28 +317,31 @@ export default function StorefrontView({
             </div>
           </div>
 
-          {/* 3 Rounded White Hero Service Cards matching swiggy.com */}
-          <div className="grid grid-cols-1 @md:grid-cols-3 gap-5 pt-1">
+          {/* 3 Rounded White Hero Service Cards (interactive horizontal swipe on mobile, 3-col grid on desktop) */}
+          <div className="flex @md:grid @md:grid-cols-3 gap-3.5 @md:gap-5 pt-1 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 @md:mx-0 @md:px-0 pb-1">
             {/* Card 1: SQUAD LOCK-IN */}
             <div
               onClick={() => onNavigateTab("squad-lockin")}
-              className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
+              className="group bg-white rounded-[26px] p-5 @md:p-6 relative overflow-hidden w-[252px] min-w-[252px] @md:w-auto @md:min-w-0 min-h-[195px] @md:min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer snap-start shrink-0"
             >
-              <div className="space-y-1.5 relative z-10 pr-24">
-                <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
+              <div className="space-y-1.5 relative z-10 pr-20 @md:pr-24">
+                <div className="text-[20px] @md:text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
                   Squad Lock-In
                 </div>
-                <div className="text-xs font-semibold text-[#FF5200]">
-                  ₹99 UPI table escrow
+                <div className="text-xs font-semibold text-[#02060C]/55">
+                  UPI table escrow
                 </div>
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#FFEDE3] text-[#FF5200] text-[10px] font-extrabold">
+                  ₹99 LOCK
+                </span>
               </div>
-              <div className="relative z-10 pt-6">
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">
+              <div className="relative z-10 pt-5">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 @md:px-4 @md:py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold shadow-xs">
                   <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="absolute right-3 bottom-3 w-28 h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] shadow-md pointer-events-none">
+              <div className="absolute right-2.5 bottom-2.5 w-24 h-24 @md:w-28 @md:h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] shadow-md pointer-events-none">
                 <Image
                   src="/images/food/thali.jpg"
                   alt="Squad Dineout"
@@ -348,23 +355,26 @@ export default function StorefrontView({
             {/* Card 2: PARTY PLANNER */}
             <div
               onClick={() => onNavigateTab("party-planner")}
-              className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
+              className="group bg-white rounded-[26px] p-5 @md:p-6 relative overflow-hidden w-[252px] min-w-[252px] @md:w-auto @md:min-w-0 min-h-[195px] @md:min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer snap-start shrink-0"
             >
-              <div className="space-y-1.5 relative z-10 pr-24">
-                <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
+              <div className="space-y-1.5 relative z-10 pr-20 @md:pr-24">
+                <div className="text-[20px] @md:text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
                   Party Planner
                 </div>
-                <div className="text-xs font-semibold text-[#FF5200]">
-                  Budget + headcount combos
+                <div className="text-xs font-semibold text-[#02060C]/55">
+                  Budget + headcount
                 </div>
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#FFEDE3] text-[#FF5200] text-[10px] font-extrabold">
+                  UNDER ₹250/HEAD
+                </span>
               </div>
-              <div className="relative z-10 pt-6">
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">
+              <div className="relative z-10 pt-5">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 @md:px-4 @md:py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold shadow-xs">
                   <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="absolute right-2 bottom-2 w-28 h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] pointer-events-none">
+              <div className="absolute right-2.5 bottom-2.5 w-24 h-24 @md:w-28 @md:h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] shadow-md pointer-events-none">
                 <Image
                   src="/images/food/pizzas.jpg"
                   alt="Budget combos"
@@ -378,23 +388,26 @@ export default function StorefrontView({
             {/* Card 3: MESS-SKIP DEALS */}
             <div
               onClick={() => onNavigateTab("mess-skip")}
-              className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
+              className="group bg-white rounded-[26px] p-5 @md:p-6 relative overflow-hidden w-[252px] min-w-[252px] @md:w-auto @md:min-w-0 min-h-[195px] @md:min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 active:scale-[0.98] transition-all cursor-pointer snap-start shrink-0"
             >
-              <div className="space-y-1.5 relative z-10 pr-24">
-                <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
+              <div className="space-y-1.5 relative z-10 pr-20 @md:pr-24">
+                <div className="text-[20px] @md:text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
                   Mess-Skip
                 </div>
-                <div className="text-xs font-semibold text-[#1BA672]">
-                  Tue–Thu up to 30% off
+                <div className="text-xs font-semibold text-[#02060C]/55">
+                  Tue–Thu campus drop
                 </div>
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#E6F7F0] text-[#1BA672] text-[10px] font-extrabold">
+                  UPTO 30% OFF
+                </span>
               </div>
-              <div className="relative z-10 pt-6">
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">
+              <div className="relative z-10 pt-5">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 @md:px-4 @md:py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold shadow-xs">
                   <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="absolute right-3 bottom-3 w-28 h-28 rounded-full overflow-hidden border-4 border-[#E6F7F0] shadow-md pointer-events-none">
+              <div className="absolute right-2.5 bottom-2.5 w-24 h-24 @md:w-28 @md:h-28 rounded-full overflow-hidden border-4 border-[#E6F7F0] shadow-md pointer-events-none">
                 <Image
                   src="/images/food/paneer.jpg"
                   alt="Mess skip deals"
@@ -545,7 +558,7 @@ export default function StorefrontView({
 
           <div
             ref={foodRailRef}
-            className="w-full max-w-full grid grid-rows-2 grid-flow-col gap-x-8 gap-y-6 overflow-x-auto no-scrollbar pb-2"
+            className="w-full max-w-full grid grid-rows-2 grid-flow-col gap-x-4 @sm:gap-x-7 gap-y-4 @sm:gap-y-6 overflow-x-auto no-scrollbar pb-2 snap-x"
           >
             {FOOD_MIND_ITEMS.map((dish) => {
               const selected = activeFoodFilter === dish.query;
@@ -553,10 +566,10 @@ export default function StorefrontView({
                 <button
                   key={dish.id}
                   onClick={() => setActiveFoodFilter(selected ? null : dish.query)}
-                  className="w-[120px] flex flex-col items-center gap-2.5 group cursor-pointer shrink-0"
+                  className="w-[86px] @sm:w-[116px] flex flex-col items-center gap-2 group cursor-pointer shrink-0 snap-start"
                 >
                   <div
-                    className={`relative w-[106px] h-[106px] rounded-full overflow-hidden shadow-md border-4 transition-all ${selected
+                    className={`relative w-[76px] h-[76px] @sm:w-[104px] @sm:h-[104px] rounded-full overflow-hidden shadow-md border-[3px] @sm:border-4 transition-all ${selected
                       ? "border-[#FF5200] scale-105"
                       : "border-[#EDE6DF] group-hover:scale-105"
                       }`}
@@ -565,12 +578,12 @@ export default function StorefrontView({
                       src={dish.image}
                       alt={dish.label}
                       fill
-                      sizes="106px"
+                      sizes="(max-width: 640px) 76px, 104px"
                       className="object-cover"
                     />
                   </div>
                   <span
-                    className={`text-[15px] font-semibold tracking-tight ${selected ? "text-[#FF5200] font-bold" : "text-[#02060C]/80"
+                    className={`text-[12px] @sm:text-[14px] font-semibold tracking-tight text-center leading-tight ${selected ? "text-[#FF5200] font-bold" : "text-[#02060C]/80"
                       }`}
                   >
                     {dish.label}
