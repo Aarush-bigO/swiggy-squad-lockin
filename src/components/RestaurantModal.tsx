@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Star, Users, Plus, Scale, BadgeCheck, Clock, MapPin } from "lucide-react";
+import Image from "next/image";
+import { X, Star, Users, Plus, Scale, BadgeCheck, Clock, MapPin, Navigation } from "lucide-react";
+import { getGoogleMapsPlaceUrl } from "@/lib/iiit-bhopal-data";
 import { MenuItem, Restaurant } from "@/lib/types";
 
 interface RestaurantModalProps {
@@ -9,6 +11,7 @@ interface RestaurantModalProps {
   onClose: () => void;
   onAddToCart: (rest: Restaurant, item: MenuItem) => void;
   onStartSquad: (rest: Restaurant, slot?: string) => void;
+  onOpenMap: (rest: Restaurant) => void;
 }
 
 export default function RestaurantModal({
@@ -16,6 +19,7 @@ export default function RestaurantModal({
   onClose,
   onAddToCart,
   onStartSquad,
+  onOpenMap,
 }: RestaurantModalProps) {
   const [tab, setTab] = useState<"menu" | "reviews">("menu");
   const [selectedSlot, setSelectedSlot] = useState<string>("");
@@ -26,15 +30,17 @@ export default function RestaurantModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-black/10">
+      <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-black/10">
         {/* Top Photo Banner */}
         <div className="relative h-48 shrink-0">
-          <img
+          <Image
             src={restaurant.imagePath}
             alt={restaurant.name}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
           <button
             onClick={onClose}
             aria-label="Close restaurant details"
@@ -44,17 +50,18 @@ export default function RestaurantModal({
           </button>
 
           <div className="absolute bottom-4 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-white">
-            <div>
+            <div className="min-w-0">
               <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FF5200] text-[10px] font-bold mb-1.5">
                 {restaurant.badgeText}
               </span>
-              <h2 className="text-2xl font-extrabold tracking-tight">{restaurant.name}</h2>
-              <div className="text-xs text-white/85 flex items-center gap-3 mt-0.5">
+              <h2 className="text-2xl font-extrabold tracking-tight truncate">{restaurant.name}</h2>
+              <div className="text-xs text-white/90 flex flex-wrap items-center gap-3 mt-0.5">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" /> {restaurant.area} ({restaurant.distanceKm} km)
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate max-w-[360px]">{restaurant.fullAddress}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> {restaurant.deliveryMins} mins
+                  <Clock className="w-3.5 h-3.5" /> {restaurant.deliveryMins} mins ({restaurant.distanceKm} km)
                 </span>
               </div>
             </div>
@@ -72,8 +79,8 @@ export default function RestaurantModal({
           </div>
         </div>
 
-        {/* Sub-Tabs */}
-        <div className="px-5 pt-3 border-b border-black/10 flex items-center justify-between gap-3 bg-white">
+        {/* Sub-Tabs + Google Maps Pin Strip */}
+        <div className="px-5 pt-3 border-b border-black/10 flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex gap-5">
             <button
               onClick={() => setTab("menu")}
@@ -96,13 +103,31 @@ export default function RestaurantModal({
               Portion Truth Reviews ({restaurant.reviews.length})
             </button>
           </div>
+
+          <div className="flex items-center gap-2 pb-2">
+            <button
+              onClick={() => onOpenMap(restaurant)}
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#FFEDE3] text-xs font-bold text-[#02060C] flex items-center gap-1.5 cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#FF5200]" />
+              <span>Map Pin</span>
+            </button>
+            <a
+              href={getGoogleMapsPlaceUrl(restaurant)}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-[#02060C] text-white text-xs font-bold flex items-center gap-1.5"
+            >
+              <Navigation className="w-3.5 h-3.5 text-[#1BA672]" />
+              <span>Google Maps ↗</span>
+            </a>
+          </div>
         </div>
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#FAFAFA]">
           {tab === "menu" ? (
             <>
-              {/* Quick Dineout Slot Selector */}
               <div className="bg-white rounded-2xl p-4 border border-black/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-extrabold text-[#02060C]">
@@ -129,7 +154,6 @@ export default function RestaurantModal({
                 </div>
               </div>
 
-              {/* Menu List */}
               <div className="space-y-3">
                 {restaurant.menu.map((item) => (
                   <div
@@ -211,8 +235,8 @@ export default function RestaurantModal({
         {/* Sticky Modal Footer */}
         <div className="p-4 bg-white border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-[#02060C]/70">
-            Selected slot: <span className="font-bold text-[#02060C]">{activeSlot}</span> ·
-            ~₹{restaurant.costPerPerson}/person
+            Slot: <span className="font-bold text-[#02060C]">{activeSlot}</span> · ~₹
+            {restaurant.costPerPerson}/person · {restaurant.area}
           </div>
           <button
             onClick={() => {

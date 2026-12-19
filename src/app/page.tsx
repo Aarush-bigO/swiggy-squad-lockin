@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import TopNav from "@/components/TopNav";
 import StorefrontView from "@/components/StorefrontView";
 import SquadLockInView from "@/components/SquadLockInView";
@@ -10,12 +10,19 @@ import ReviewsView from "@/components/ReviewsView";
 import VoiceCopilotDock from "@/components/VoiceCopilotDock";
 import McpInspectorDrawer from "@/components/McpInspectorDrawer";
 import CartDrawer from "@/components/CartDrawer";
+import BhopalMapModal from "@/components/BhopalMapModal";
 import SwiggyLogo from "@/components/SwiggyLogo";
-import { INITIAL_SQUAD_SESSION, RESTAURANTS } from "@/lib/iiit-bhopal-data";
+import {
+  BHOPAL_ANCHORS,
+  INITIAL_SQUAD_SESSION,
+  RESTAURANTS,
+  enrichRestaurantsWithDistance,
+} from "@/lib/bhopal-helpers";
 import { createMcpTrace } from "@/lib/swiggy-mcp";
 import { routeVoiceCommand } from "@/lib/voice-router";
 import {
   AppTab,
+  BhopalAnchor,
   CartItem,
   McpToolTrace,
   MenuItem,
@@ -30,11 +37,15 @@ import {
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<AppTab>("discover");
   const [mode, setMode] = useState<SwiggyMode>("demo");
+  const [activeAnchor, setActiveAnchor] = useState<BhopalAnchor>(BHOPAL_ANCHORS[0]);
   const [restaurants, setRestaurants] = useState<Restaurant[]>(RESTAURANTS);
   const [squad, setSquad] = useState<SquadSession>(INITIAL_SQUAD_SESSION);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+
+  const [mapOpen, setMapOpen] = useState(false);
+  const [mapTargetRest, setMapTargetRest] = useState<Restaurant | null>(null);
 
   const [partyParams, setPartyParams] = useState({
     headcount: 8,
@@ -60,9 +71,9 @@ export default function HomePage() {
       endpoint: "https://mcp.swiggy.com/dineout",
       toolName: "get_saved_locations",
       mode: "demo",
-      requestPayload: { user_campus: "IIIT Bhopal · Bhauri" },
+      requestPayload: { city: "Bhopal", anchor: "DB City Mall · MP Nagar" },
       responseSummary:
-        "Resolved IIIT Bhopal (23.3106° N, 77.3198° E) · 5 Dineout partner cafes nearby.",
+        "Resolved Bhopal GPS grid (23.2330° N, 77.4295° E) · 20 Dineout cafes loaded.",
       latencyMs: 92,
       status: "success",
     },
@@ -103,13 +114,35 @@ export default function HomePage() {
     [mode]
   );
 
+  // Sync distances & persistent squad state with backend API when anchor changes
+  useEffect(() => {
+    let ignore = false;
+    fetch(`/api/restaurants?lat=${activeAnchor.lat}&lng=${activeAnchor.lng}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && data?.restaurants?.length) {
+          setRestaurants(data.restaurants);
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setRestaurants((prev) =>
+            enrichRestaurantsWithDistance(prev, activeAnchor.lat, activeAnchor.lng)
+          );
+        }
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [activeAnchor]);
+
   const handleToggleMode = () => {
     const next = mode === "demo" ? "live-mcp" : "demo";
     setMode(next);
     showToast(
       next === "live-mcp"
         ? "Switched to Live Swiggy MCP Probe Mode"
-        : "Switched to Campus Demo Simulator Mode"
+        : "Switched to Bhopal Demo Backend Mode"
     );
   };
 
@@ -140,9 +173,10 @@ export default function HomePage() {
       status: idx === 0 ? ("locked" as const) : ("pending" as const),
       lockedAmount: idx === 0 ? squad.tokenPerPerson : 0,
       lockedAt: idx === 0 ? "Just now" : undefined,
+      utrRef: idx === 0 ? `UTR${Math.floor(100000000 + Math.random() * 899999999)}` : undefined,
     }));
 
-    setSquad({
+    const nextSquad: SquadSession = {
       ...squad,
       restaurantId: rest.id,
       restaurantName: rest.name,
@@ -153,11 +187,19 @@ export default function HomePage() {
       tableConfirmed: false,
       billSettled: false,
       bookingRef: undefined,
-    });
+    };
+
+    setSquad(nextSquad);
+    fetch("/api/squad", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ squad: nextSquad }),
+    }).catch(() => {});
+
     setActiveTab("squad-lockin");
     logMcp(
       "dineout_get_slots",
-      { restaurant_id: rest.id, seats: targetSeats },
+      { restaurant_id: rest.id, seats: targetSeats, address: rest.fullAddress },
       `Loaded Squad Lock-In configurator for ${rest.name}`
     );
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -216,7 +258,12 @@ export default function HomePage() {
           : r
       )
     );
-    showToast("Verified student review published!");
+    fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ restaurantId, review }),
+    }).catch(() => {});
+    showToast("Verified student review saved to backend!");
   };
 
   const handleVoiceCommand = (transcript: string) => {
@@ -273,7 +320,7 @@ export default function HomePage() {
         utter.rate = 1.04;
         window.speechSynthesis.speak(utter);
       } catch {
-        // Ignore TTS playback errors in headless browsers
+        // Ignore TTS playback errors
       }
     }
   };
@@ -287,6 +334,11 @@ export default function HomePage() {
         onSelectTab={(tab) => {
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        activeAnchor={activeAnchor}
+        onOpenMap={() => {
+          setMapTargetRest(null);
+          setMapOpen(true);
         }}
         mode={mode}
         onToggleMode={handleToggleMode}
@@ -315,6 +367,16 @@ export default function HomePage() {
         {activeTab === "discover" ? (
           <StorefrontView
             restaurants={restaurants}
+            activeAnchor={activeAnchor}
+            onChangeAnchor={(anchor) => {
+              setActiveAnchor(anchor);
+              logMcp(
+                "get_saved_locations",
+                { anchor: anchor.label, lat: anchor.lat, lng: anchor.lng },
+                `Recalculated distances for 20 Bhopal restaurants from ${anchor.label}`
+              );
+              showToast(`Location updated: ${anchor.label}`);
+            }}
             onNavigateTab={setActiveTab}
             onStartSquadForRestaurant={(r, slot) =>
               handleStartSquadForRestaurant(r, undefined, slot)
@@ -326,6 +388,10 @@ export default function HomePage() {
             onAddToCart={(r, item) => handleAddToCart(r, item, 1)}
             onOpenVoice={() => setVoiceOpen(true)}
             onSubmitVoiceQuery={handleVoiceCommand}
+            onOpenMapModal={(rest) => {
+              setMapTargetRest(rest || null);
+              setMapOpen(true);
+            }}
           />
         ) : (
           <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-8">
@@ -333,7 +399,14 @@ export default function HomePage() {
               <SquadLockInView
                 restaurants={restaurants}
                 squad={squad}
-                onUpdateSquad={setSquad}
+                onUpdateSquad={(next) => {
+                  setSquad(next);
+                  fetch("/api/squad", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ squad: next }),
+                  }).catch(() => {});
+                }}
                 onLogMcp={(tool, payload, summary) =>
                   logMcp(tool, payload, summary, "swiggy-dineout")
                 }
@@ -385,7 +458,7 @@ export default function HomePage() {
           <div className="md:col-span-2 space-y-2.5">
             <SwiggyLogo variant="orange" size="md" />
             <p className="text-xs text-[#02060C]/60 max-w-xs leading-relaxed">
-              © 2026 Swiggy Squad Lock-In Prototype · Food for Thought 2.0 Campus Pilot (IIIT Bhopal). Built over Swiggy Food &amp; Dineout MCP specifications.
+              © 2026 Swiggy Limited · Squad Lock-In Prototype (20 Real Bhopal Outlets · Google Maps GPS + Swiggy MCP Backend).
             </p>
           </div>
 
@@ -416,20 +489,24 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-2">
-            <div className="font-bold text-[#02060C]/92">Swiggy MCP</div>
+            <div className="font-bold text-[#02060C]/92">Backend APIs</div>
             <ul className="space-y-1.5 text-xs text-[#02060C]/60 font-mono">
-              <li>mcp.swiggy.com/food</li>
-              <li>mcp.swiggy.com/dineout</li>
-              <li>mcp.swiggy.com/im</li>
+              <li>/api/restaurants</li>
+              <li>/api/squad</li>
+              <li>/api/party-plan</li>
+              <li>/api/mess-poll</li>
+              <li>/api/reviews</li>
+              <li>/api/mcp</li>
             </ul>
           </div>
 
           <div className="space-y-2">
-            <div className="font-bold text-[#02060C]/92">Pilot Campus</div>
+            <div className="font-bold text-[#02060C]/92">Bhopal Hubs</div>
             <ul className="space-y-1.5 text-xs text-[#02060C]/60">
-              <li>IIIT Bhopal (Bhauri)</li>
-              <li>New Market &amp; 10 No.</li>
-              <li>Kolar &amp; MP Nagar</li>
+              <li>MP Nagar &amp; DB City Mall</li>
+              <li>10 No. Market &amp; Arera</li>
+              <li>New Market &amp; Upper Lake</li>
+              <li>Kolar Rd &amp; Kerwa Dam</li>
             </ul>
           </div>
         </div>
@@ -450,6 +527,15 @@ export default function HomePage() {
         traces={traces}
       />
 
+      <BhopalMapModal
+        isOpen={mapOpen}
+        onClose={() => setMapOpen(false)}
+        restaurants={restaurants}
+        initialRestaurant={mapTargetRest}
+        anchor={activeAnchor}
+        onStartSquad={(rest) => handleStartSquadForRestaurant(rest)}
+      />
+
       <CartDrawer
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
@@ -465,11 +551,24 @@ export default function HomePage() {
         }}
         onPlaceFoodMcpOrder={() => {
           setOrderPlaced(true);
+          fetch("/api/reviews", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              items: cart.map((c) => ({
+                restaurantName: c.restaurantName,
+                name: c.item.name,
+                qty: c.quantity,
+                price: c.item.price,
+              })),
+              deliveryAddress: activeAnchor.fullAddress,
+            }),
+          }).catch(() => {});
           logMcp(
             "food_place_order",
             {
               items: cart.map((c) => `${c.quantity}x ${c.item.name}`),
-              delivery_address: "IIIT Bhopal Hostel Block B",
+              delivery_address: activeAnchor.fullAddress,
             },
             `Placed group food order via Swiggy Food MCP (${cart.length} line items).`,
             "swiggy-food"

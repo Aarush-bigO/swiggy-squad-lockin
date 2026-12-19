@@ -7,6 +7,14 @@ export type AppTab =
 
 export type SwiggyMode = "demo" | "live-mcp";
 
+export interface BhopalAnchor {
+  id: string;
+  label: string;
+  fullAddress: string;
+  lat: number;
+  lng: number;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -52,17 +60,27 @@ export interface DineoutSlot {
   seatsLeft: number;
 }
 
+export type BhopalZone =
+  | "MP Nagar & DB Mall"
+  | "10 No. & Arera Colony"
+  | "New Market & Lakes"
+  | "Kolar & Kerwa";
+
 export interface Restaurant {
   id: string;
   name: string;
   area: string;
+  zone: BhopalZone;
+  fullAddress: string;
+  lat: number;
+  lng: number;
   distanceKm: number;
   cuisines: string[];
   rating: number;
   reviewCount: number;
   avgCostForTwo: number;
   costPerPerson: number;
-  portionScore: number; // out of 5
+  portionScore: number;
   dineoutPartner: boolean;
   imagePath: string;
   heroGradient: string;
@@ -92,6 +110,7 @@ export interface SquadMember {
   status: "locked" | "pending" | "dropped" | "replaced";
   lockedAmount: number;
   lockedAt?: string;
+  utrRef?: string;
 }
 
 export interface SquadSession {
@@ -109,6 +128,7 @@ export interface SquadSession {
   bookingRef?: string;
   autoDeductEnabled: boolean;
   billSettled: boolean;
+  settlementRef?: string;
 }
 
 export interface PartyPlanCombo {

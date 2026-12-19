@@ -16,12 +16,13 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import SwiggyLogo from "./SwiggyLogo";
-import { AppTab, SwiggyMode } from "@/lib/types";
-import { IIIT_BHOPAL_CAMPUS } from "@/lib/iiit-bhopal-data";
+import { AppTab, BhopalAnchor, SwiggyMode } from "@/lib/types";
 
 interface TopNavProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
+  activeAnchor: BhopalAnchor;
+  onOpenMap: () => void;
   mode: SwiggyMode;
   onToggleMode: () => void;
   mcpTraceCount: number;
@@ -44,6 +45,8 @@ const NAV_TABS: Array<{ id: AppTab; label: string; icon: React.ReactNode }> = [
 export default function TopNav({
   activeTab,
   onSelectTab,
+  activeAnchor,
+  onOpenMap,
   mode,
   onToggleMode,
   mcpTraceCount,
@@ -60,30 +63,32 @@ export default function TopNav({
     <header
       className={`sticky top-0 z-40 transition-colors ${
         isHomeHero
-          ? "bg-[#FF5200] text-white border-b border-white/15"
+          ? "bg-[#FF5200] text-white"
           : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"
       }`}
     >
-      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[74px] flex items-center justify-between gap-3">
-        {/* Left: Official Swiggy Logo + Campus */}
+      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[78px] flex items-center justify-between gap-3">
+        {/* Left: Official Swiggy Vector Logo + Bhopal Pin */}
         <div className="flex items-center gap-4 shrink-0">
           <button
             onClick={() => onSelectTab("discover")}
-            className="flex items-center gap-2.5 text-left cursor-pointer group"
+            className="flex items-center cursor-pointer shrink-0"
+            aria-label="Swiggy Home"
           >
             <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="md" />
           </button>
 
           <button
-            onClick={() => onSelectTab("discover")}
+            onClick={onOpenMap}
+            title="Open Bhopal Google Maps Explorer"
             className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 transition ${
               isHomeHero
                 ? "text-white/95 border-white/60 hover:border-white"
                 : "text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200]"
             }`}
           >
-            <MapPin className={`w-3.5 h-3.5 ${isHomeHero ? "text-white" : "text-[#FF5200]"}`} />
-            <span className="max-w-[165px] truncate">{IIIT_BHOPAL_CAMPUS.name}</span>
+            <MapPin className={`w-3.5 h-3.5 shrink-0 ${isHomeHero ? "text-white" : "text-[#FF5200]"}`} />
+            <span className="max-w-[175px] truncate">{activeAnchor.label}</span>
           </button>
         </div>
 
@@ -112,7 +117,7 @@ export default function TopNav({
           })}
         </nav>
 
-        {/* Right Actions — compact so Cart NEVER clips */}
+        {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onOpenVoiceDock}
@@ -132,7 +137,7 @@ export default function TopNav({
             title="Live Swiggy MCP JSON-RPC Inspector"
             className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition cursor-pointer ${
               isHomeHero
-                ? "border-white/70 text-white hover:bg-white/15"
+                ? "border-white/75 text-white hover:bg-white/15"
                 : "border-black/15 text-[#02060C]/80 hover:border-[#FF5200]"
             }`}
           >
@@ -149,7 +154,7 @@ export default function TopNav({
 
           <button
             onClick={onToggleMode}
-            title="Switch Demo vs Live Swiggy MCP Mode"
+            title="Toggle Demo vs Live Swiggy MCP Mode"
             className={`hidden 2xl:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer ${
               isHomeHero
                 ? "border-white/50 text-white hover:bg-white/15"
@@ -166,7 +171,7 @@ export default function TopNav({
 
           <button
             onClick={onToggleMobilePreview}
-            title="Toggle Mobile Phone Preview Frame"
+            title="Toggle Phone Frame Preview"
             className={`hidden xl:flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
               isHomeHero
                 ? mobilePreview
@@ -199,7 +204,7 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Mobile / Tablet Sub-navigation */}
+      {/* Mobile / Tablet Nav */}
       <div
         className={`lg:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
           isHomeHero ? "bg-[#e84a00]" : "bg-slate-50 border-t border-black/5"
