@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Calculator,
@@ -81,7 +81,7 @@ export default function PartyPlannerView({
   onLockPlanToSquad,
   onLogMcp,
 }: PartyPlannerViewProps) {
-  const plans = useMemo(
+  const localPlans = useMemo(
     () =>
       generatePartyPlans(restaurants, {
         headcount,
@@ -91,6 +91,29 @@ export default function PartyPlannerView({
       }),
     [restaurants, headcount, totalBudget, vegOnly]
   );
+
+  const [serverPlans, setServerPlans] = useState<PartyPlanCombo[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/party-plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ headcount, totalBudget, vegOnly, vibe: "any" }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.plans) && data.plans.length > 0) {
+          setServerPlans(data.plans);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [headcount, totalBudget, vegOnly]);
+
+  const plans = serverPlans ?? localPlans;
 
   const handleApplyPreset = (h: number, b: number) => {
     onChangeParams({ headcount: h, totalBudget: b, vegOnly });

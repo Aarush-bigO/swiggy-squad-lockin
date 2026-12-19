@@ -357,12 +357,17 @@ export default function ReviewsView({
                 <p className="text-sm text-[#02060C]/80 leading-relaxed">{rev.comment}</p>
 
                 <button
-                  onClick={() =>
+                  onClick={() => {
                     setHelpfulVotes((prev) => ({
                       ...prev,
                       [rev.id]: (prev[rev.id] || 0) + 1,
-                    }))
-                  }
+                    }));
+                    fetch("/api/reviews", {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ reviewId: rev.id }),
+                    }).catch(() => {});
+                  }}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#02060C]/55 hover:text-[#FF5200] cursor-pointer"
                 >
                   <ThumbsUp className="w-3.5 h-3.5" />

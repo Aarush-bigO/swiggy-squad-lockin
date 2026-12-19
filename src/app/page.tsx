@@ -117,7 +117,7 @@ export default function HomePage() {
     [mode]
   );
 
-  // Sync distances & persistent squad state with backend API when anchor changes
+  // Sync distances & persistent squad state with SQLite backend on mount / anchor change
   useEffect(() => {
     let ignore = false;
     fetch(`/api/restaurants?lat=${activeAnchor.lat}&lng=${activeAnchor.lng}`)
@@ -134,6 +134,16 @@ export default function HomePage() {
           );
         }
       });
+
+    fetch("/api/squad")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && data?.squad?.restaurantId) {
+          setSquad(data.squad);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       ignore = true;
     };

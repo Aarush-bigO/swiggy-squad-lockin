@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addVerifiedReviewToDb, readDb, writeDb } from "@/lib/server-db";
+import {
+  addReviewInSqlite,
+  createOrderInSqlite,
+  queryRestaurantsFromSqlite,
+  upvoteReviewHelpfulInSqlite,
+} from "@/lib/sqlite-db";
 import { StudentReview } from "@/lib/types";
 
 export async function GET() {
-  const db = readDb();
+  const restaurants = queryRestaurantsFromSqlite();
   return NextResponse.json({
-    reviewsByRestaurant: db.restaurants.map((r) => ({
+    totalReviews: restaurants.reduce((s, r) => s + r.reviews.length, 0),
+    reviewsByRestaurant: restaurants.map((r) => ({
       id: r.id,
       name: r.name,
       rating: r.rating,
@@ -21,11 +27,23 @@ export async function POST(req: NextRequest) {
   if (!body?.restaurantId || !body?.review?.comment) {
     return NextResponse.json({ error: "Invalid review" }, { status: 400 });
   }
-  const updated = addVerifiedReviewToDb(body.restaurantId, body.review);
+  const updated = addReviewInSqlite(body.restaurantId, body.review);
   if (!updated) {
     return NextResponse.json({ error: "Restaurant not found" }, { status: 404 });
   }
   return NextResponse.json({ restaurant: updated });
+}
+
+export async function PUT(req: NextRequest) {
+  const body = (await req.json()) as { reviewId: string };
+  if (!body?.reviewId) {
+    return NextResponse.json({ error: "Missing reviewId" }, { status: 400 });
+  }
+  const updated = upvoteReviewHelpfulInSqlite(body.reviewId);
+  if (!updated) {
+    return NextResponse.json({ error: "Review not found" }, { status: 404 });
+  }
+  return NextResponse.json(updated);
 }
 
 export async function PATCH(req: NextRequest) {
@@ -33,16 +51,6 @@ export async function PATCH(req: NextRequest) {
     items: Array<{ restaurantName: string; name: string; qty: number; price: number }>;
     deliveryAddress: string;
   };
-  const db = readDb();
-  const totalInr = body.items.reduce((s, i) => s + i.price * i.qty, 0);
-  const order = {
-    orderId: `SWG-ORD-${Math.floor(100000 + Math.random() * 899999)}`,
-    items: body.items,
-    totalInr,
-    deliveryAddress: body.deliveryAddress,
-    createdAt: new Date().toISOString(),
-  };
-  db.orders = [order, ...db.orders].slice(0, 20);
-  writeDb(db);
+  const order = createOrderInSqlite(body.items || [], body.deliveryAddress || "Bhopal");
   return NextResponse.json({ order });
 }

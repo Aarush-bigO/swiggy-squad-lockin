@@ -1,29 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb, writeDb } from "@/lib/server-db";
+import { getActiveSquadFromSqlite, saveSquadToSqlite } from "@/lib/sqlite-db";
 import { SquadSession } from "@/lib/types";
 
 export async function GET() {
-  const db = readDb();
-  return NextResponse.json({ squad: db.squad, updatedAt: db.updatedAt });
+  const data = getActiveSquadFromSqlite();
+  return NextResponse.json(data);
 }
 
 export async function POST(req: NextRequest) {
   const body = (await req.json()) as { squad: SquadSession };
-  const db = readDb();
   if (!body?.squad?.restaurantId) {
     return NextResponse.json({ error: "Missing squad payload" }, { status: 400 });
   }
-  db.squad = body.squad;
-  writeDb(db);
-  return NextResponse.json({ squad: db.squad, status: "persisted" });
+  const saved = saveSquadToSqlite(body.squad);
+  return NextResponse.json({ ...saved, status: "persisted" });
 }
 
 export async function PATCH(req: NextRequest) {
   const body = (await req.json()) as {
     action: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill";
   };
-  const db = readDb();
-  const s = db.squad;
+  const { squad: s } = getActiveSquadFromSqlite();
 
   if (body.action === "lock_next") {
     const idx = s.members.findIndex((m) => m.status === "pending" || m.status === "dropped");
@@ -70,7 +67,6 @@ export async function PATCH(req: NextRequest) {
     s.bookingRef = `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`;
   }
 
-  db.squad = s;
-  writeDb(db);
-  return NextResponse.json({ squad: db.squad, updatedAt: db.updatedAt });
+  const saved = saveSquadToSqlite(s);
+  return NextResponse.json(saved);
 }

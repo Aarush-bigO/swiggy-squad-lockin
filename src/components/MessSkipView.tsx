@@ -30,6 +30,22 @@ export default function MessSkipView({
   const [skipVotes, setSkipVotes] = useState(IIIT_BHOPAL_CAMPUS.messPoll.skipVotes);
   const [hasVotedSkip, setHasVotedSkip] = useState(false);
 
+  React.useEffect(() => {
+    let ignore = false;
+    fetch("/api/mess-poll")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!ignore && data?.messPoll) {
+          setTotalVotes(data.messPoll.totalVotes);
+          setSkipVotes(data.messPoll.skipVotes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   const skipPct = Math.round((skipVotes / Math.max(1, totalVotes)) * 100);
   const dealCafes = restaurants.filter((r) => Boolean(r.messSkipDeal));
 
@@ -38,6 +54,19 @@ export default function MessSkipView({
     setTotalVotes((v) => v + 1);
     setSkipVotes((v) => v + 1);
     setHasVotedSkip(true);
+    fetch("/api/mess-poll", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "mess_skip" }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.messPoll) {
+          setTotalVotes(data.messPoll.totalVotes);
+          setSkipVotes(data.messPoll.skipVotes);
+        }
+      })
+      .catch(() => {});
     onLogMcp(
       "campus_mess_signal_deals",
       {

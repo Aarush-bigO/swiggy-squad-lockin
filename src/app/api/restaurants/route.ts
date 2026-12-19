@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BHOPAL_ANCHORS } from "@/lib/iiit-bhopal-data";
-import { enrichRestaurantsWithDistance, readDb } from "@/lib/server-db";
+import { getBackendStats, queryRestaurantsFromSqlite } from "@/lib/sqlite-db";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -10,8 +10,7 @@ export async function GET(req: NextRequest) {
   const lat = Number(searchParams.get("lat") || BHOPAL_ANCHORS[0].lat);
   const lng = Number(searchParams.get("lng") || BHOPAL_ANCHORS[0].lng);
 
-  const db = readDb();
-  let list = enrichRestaurantsWithDistance(db.restaurants, lat, lng);
+  let list = queryRestaurantsFromSqlite(lat, lng);
 
   if (zone && zone !== "All") {
     list = list.filter((r) => r.zone === zone);
@@ -41,7 +40,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     count: list.length,
     anchor: { lat, lng },
+    stats: getBackendStats(),
     restaurants: list,
-    updatedAt: db.updatedAt,
   });
 }

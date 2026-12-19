@@ -135,6 +135,21 @@ export default function SquadLockInView({
     });
   };
 
+  const persistSquadPatch = (action: "lock_next" | "lock_all" | "dropout_swap" | "settle_bill") => {
+    fetch("/api/squad", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, squad }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.squad) {
+          onUpdateSquad(data.squad);
+        }
+      })
+      .catch(() => {});
+  };
+
   const handleSimulateNextUpiLock = () => {
     const idx = squad.members.findIndex((m) => m.status === "pending" || m.status === "dropped");
     if (idx === -1) return;
@@ -164,6 +179,7 @@ export default function SquadLockInView({
         ? `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`
         : squad.bookingRef,
     });
+    persistSquadPatch("lock_next");
 
     onLogMcp(
       "squad_verify_upi_lock",
@@ -204,6 +220,7 @@ export default function SquadLockInView({
       tableConfirmed: true,
       bookingRef: `SWG-DN-${Math.floor(10000 + Math.random() * 89999)}`,
     });
+    persistSquadPatch("lock_all");
     onLogMcp(
       "dineout_book_table",
       {
@@ -233,6 +250,7 @@ export default function SquadLockInView({
         : m
     );
     onUpdateSquad({ ...squad, members: nextMembers });
+    persistSquadPatch("dropout_swap");
     onLogMcp(
       "squad_dropout_swap",
       {
@@ -246,6 +264,7 @@ export default function SquadLockInView({
 
   const handleSettleBill = () => {
     onUpdateSquad({ ...squad, billSettled: true });
+    persistSquadPatch("settle_bill");
     onLogMcp(
       "dineout_settle_squad_bill",
       {

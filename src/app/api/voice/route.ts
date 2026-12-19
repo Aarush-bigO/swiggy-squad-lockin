@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/server-db";
+import { queryRestaurantsFromSqlite } from "@/lib/sqlite-db";
 import { routeVoiceCommand, toNaturalSpeechText } from "@/lib/voice-router";
 
 /**
@@ -18,10 +18,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Empty transcript" }, { status: 400 });
     }
 
-    const db = readDb();
+    const restaurants = queryRestaurantsFromSqlite();
     const intent = routeVoiceCommand(
       transcript,
-      db.restaurants,
+      restaurants,
       body.activeArea || "DB City Mall, MP Nagar"
     );
 
