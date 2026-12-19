@@ -35,11 +35,11 @@ interface TopNavProps {
 }
 
 const NAV_TABS: Array<{ id: AppTab; label: string; icon: React.ReactNode }> = [
-  { id: "discover", label: "Home", icon: <Compass className="w-4 h-4" /> },
-  { id: "squad-lockin", label: "Squad Lock-In", icon: <Users className="w-4 h-4" /> },
-  { id: "party-planner", label: "Party Planner", icon: <Calculator className="w-4 h-4" /> },
-  { id: "mess-skip", label: "Mess-Skip Deals", icon: <Flame className="w-4 h-4" /> },
-  { id: "reviews", label: "Portion Truth", icon: <MessageSquareQuote className="w-4 h-4" /> },
+  { id: "discover", label: "Home", icon: <Compass className="w-3.5 h-3.5" /> },
+  { id: "squad-lockin", label: "Squad Lock-In", icon: <Users className="w-3.5 h-3.5" /> },
+  { id: "party-planner", label: "Party Planner", icon: <Calculator className="w-3.5 h-3.5" /> },
+  { id: "mess-skip", label: "Mess-Skip", icon: <Flame className="w-3.5 h-3.5" /> },
+  { id: "reviews", label: "Portion Truth", icon: <MessageSquareQuote className="w-3.5 h-3.5" /> },
 ];
 
 export default function TopNav({
@@ -67,9 +67,9 @@ export default function TopNav({
           : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"
       }`}
     >
-      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[78px] flex items-center justify-between gap-3">
-        {/* Left: Official Swiggy Vector Logo + Bhopal Pin */}
-        <div className="flex items-center gap-4 shrink-0">
+      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[78px] flex items-center justify-between gap-2">
+        {/* Left: Official Swiggy Vector Logo + Compact Bhopal Pin (shown on sub-tabs) */}
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => onSelectTab("discover")}
             className="flex items-center cursor-pointer shrink-0"
@@ -78,18 +78,16 @@ export default function TopNav({
             <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="md" />
           </button>
 
-          <button
-            onClick={onOpenMap}
-            title="Open Bhopal Google Maps Explorer"
-            className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 transition ${
-              isHomeHero
-                ? "text-white/95 border-white/60 hover:border-white"
-                : "text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200]"
-            }`}
-          >
-            <MapPin className={`w-3.5 h-3.5 shrink-0 ${isHomeHero ? "text-white" : "text-[#FF5200]"}`} />
-            <span className="max-w-[175px] truncate">{activeAnchor.label}</span>
-          </button>
+          {!isHomeHero && (
+            <button
+              onClick={onOpenMap}
+              title="Open Bhopal Google Maps Explorer"
+              className="hidden md:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200] transition"
+            >
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-[#FF5200]" />
+              <span className="max-w-[140px] truncate">{activeAnchor.label}</span>
+            </button>
+          )}
         </div>
 
         {/* Center Navigation */}
@@ -100,7 +98,7 @@ export default function TopNav({
               <button
                 key={t.id}
                 onClick={() => onSelectTab(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-bold whitespace-nowrap transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-[12.5px] font-bold whitespace-nowrap transition cursor-pointer ${
                   isHomeHero
                     ? active
                       ? "bg-white text-[#FF5200] shadow-xs"

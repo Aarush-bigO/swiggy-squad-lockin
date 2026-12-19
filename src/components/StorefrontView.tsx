@@ -241,7 +241,7 @@ export default function StorefrontView({
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
       <section className="relative bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 sm:px-6">
         {/* Official flanking food art from Swiggy CDN */}
-        <div className="hidden xl:block pointer-events-none absolute left-0 top-0 bottom-0 w-56">
+        <div className="hidden lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 xl:w-56">
           <Image
             src="/images/swiggy/veggies.png"
             alt=""
@@ -250,7 +250,7 @@ export default function StorefrontView({
             className="object-contain object-left"
           />
         </div>
-        <div className="hidden xl:block pointer-events-none absolute right-0 top-0 bottom-0 w-56">
+        <div className="hidden lg:block pointer-events-none absolute -right-8 top-0 bottom-0 w-44 xl:w-56">
           <Image
             src="/images/swiggy/sushi.png"
             alt=""
@@ -260,13 +260,13 @@ export default function StorefrontView({
           />
         </div>
 
-        <div className="max-w-[1060px] mx-auto relative z-10 space-y-7">
+        <div className="max-w-[1040px] mx-auto relative z-10 space-y-7">
           <div className="text-center max-w-3xl mx-auto space-y-2">
-            <h1 className="text-3xl sm:text-[46px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
+            <h1 className="text-3xl sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
               Order food, lock squad tables &amp; discover best restaurants in Bhopal. Swiggy it!
             </h1>
             <p className="text-sm sm:text-base text-white/90 font-medium">
-              20 Verified Bhopal Restaurants · Live Google Maps Pins · ₹99 UPI Squad Lock-In
+              {restaurants.length} Verified Bhopal Restaurants · Live Google Maps Pins · ₹99 UPI Squad Lock-In
             </p>
           </div>
 
@@ -339,13 +339,13 @@ export default function StorefrontView({
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="absolute right-0 bottom-0 w-36 h-28 pointer-events-none">
+              <div className="absolute right-3 bottom-3 w-28 h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] shadow-md pointer-events-none">
                 <Image
-                  src="/images/swiggy/food-card.png"
+                  src="/images/food/thali.jpg"
                   alt="Squad Dineout"
                   fill
-                  sizes="144px"
-                  className="object-contain object-bottom-right group-hover:scale-105 transition-transform"
+                  sizes="112px"
+                  className="object-cover group-hover:scale-105 transition-transform"
                 />
               </div>
             </div>
@@ -405,13 +405,13 @@ export default function StorefrontView({
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="absolute right-0 bottom-0 w-36 h-28 pointer-events-none">
+              <div className="absolute right-3 bottom-3 w-28 h-28 rounded-full overflow-hidden border-4 border-[#E6F7F0] shadow-md pointer-events-none">
                 <Image
-                  src="/images/swiggy/instamart-card.png"
+                  src="/images/food/paneer.jpg"
                   alt="Mess skip deals"
                   fill
-                  sizes="144px"
-                  className="object-contain object-bottom-right group-hover:scale-105 transition-transform"
+                  sizes="112px"
+                  className="object-cover group-hover:scale-105 transition-transform"
                 />
               </div>
             </div>
@@ -750,7 +750,7 @@ export default function StorefrontView({
             </h2>
             <p className="text-sm text-white/70">
               Connected to <code className="text-[#FFEDE3]">mcp.swiggy.com/food</code> &amp;{" "}
-              <code className="text-[#FFEDE3]">mcp.swiggy.com/dineout</code> across all 20 Bhopal outlets.
+              <code className="text-[#FFEDE3]">mcp.swiggy.com/dineout</code> across all {restaurants.length} Bhopal outlets.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {[

@@ -458,7 +458,7 @@ export default function HomePage() {
           <div className="md:col-span-2 space-y-2.5">
             <SwiggyLogo variant="orange" size="md" />
             <p className="text-xs text-[#02060C]/60 max-w-xs leading-relaxed">
-              © 2026 Swiggy Limited · Squad Lock-In Prototype (20 Real Bhopal Outlets · Google Maps GPS + Swiggy MCP Backend).
+              © 2026 Swiggy Limited · Squad Lock-In Prototype ({restaurants.length} Real Bhopal Outlets · Google Maps GPS + Swiggy MCP Backend).
             </p>
           </div>
 
