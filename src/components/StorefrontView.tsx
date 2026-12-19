@@ -186,6 +186,7 @@ export default function StorefrontView({
   const [modalRest, setModalRest] = useState<Restaurant | null>(null);
 
   const foodRailRef = useRef<HTMLDivElement>(null);
+  const appleShelfRef = useRef<HTMLDivElement>(null);
   const round1Ref = useRef<HTMLDivElement>(null);
   const round2Ref = useRef<HTMLDivElement>(null);
   const round3Ref = useRef<HTMLDivElement>(null);
@@ -240,7 +241,18 @@ export default function StorefrontView({
   };
 
   return (
-    <div className="bg-white w-full min-w-0 overflow-x-clip">
+    <div className="bg-[#F5F5F7] w-full min-w-0 overflow-x-clip">
+      {/* APPLE-STYLE ANNOUNCEMENT RIBBON */}
+      <div className="bg-[#F5F5F7] border-b border-black/6 py-2.5 px-4 text-center text-[12px] @sm:text-[13px] font-medium text-[#1D1D1F] tracking-[-0.014em]">
+        Lock group tables with <span className="font-bold">₹99 UPI tokens</span> — 100% auto-deducts from your final Bhopal bill.{" "}
+        <button
+          onClick={() => onNavigateTab("squad-lockin")}
+          className="text-[#0066CC] hover:underline font-semibold cursor-pointer"
+        >
+          Try Squad Lock-In &rsaquo;
+        </button>
+      </div>
+
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
       <section className="relative w-full bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 @sm:px-6">
         {/* Official flanking food art from Swiggy CDN */}
@@ -428,13 +440,114 @@ export default function StorefrontView({
         </div>
       </section>
 
-      {/* MAIN CONSUMER FLOW */}
-      <div className="max-w-[1140px] w-full mx-auto px-4 @sm:px-6 py-12 space-y-14 min-w-0">
+      {/* MAIN CONSUMER FLOW ON APPLE #F5F5F7 SURFACE */}
+      <div className="max-w-[1140px] w-full mx-auto px-4 @sm:px-6 py-10 @sm:py-14 space-y-14 min-w-0">
+        {/* APPLE STORE-STYLE "THE LATEST." HORIZONTAL EDITORIAL SHELF */}
+        <section className="space-y-4 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[22px] @sm:text-[28px] font-semibold tracking-[-0.02em] leading-tight">
+              <span className="text-[#1D1D1F]">The latest.</span>{" "}
+              <span className="text-[#6E6E73]">Smart dining built for your squad.</span>
+            </h2>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => scrollRail(appleShelfRef, -1)}
+                aria-label="Scroll latest features left"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => scrollRail(appleShelfRef, 1)}
+                aria-label="Scroll latest features right"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={appleShelfRef}
+            className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar py-2"
+          >
+            {[
+              {
+                eyebrow: "UPI TABLE ESCROW",
+                title: "Squad Lock-In",
+                sub: "From ₹99 per friend · 100% bill deduction",
+                bg: "bg-gradient-to-b from-[#FCE7F3] to-[#FFF1F5]",
+                img: "/images/cafes/urban-tadka.jpg",
+                tab: "squad-lockin" as AppTab,
+              },
+              {
+                eyebrow: "BUDGET + HEADCOUNT",
+                title: "Party Planner",
+                sub: "Feed 8 friends under ₹2,400 seamlessly",
+                bg: "bg-gradient-to-b from-[#DBEAFE] to-[#EFF6FF]",
+                img: "/images/food/pizzas.jpg",
+                tab: "party-planner" as AppTab,
+              },
+              {
+                eyebrow: "TUE–THU SURGE",
+                title: "Mess-Skip Deals",
+                sub: "Live flash drops from ₹149 for one",
+                bg: "bg-gradient-to-b from-[#DCFCE7] to-[#F0FDF4]",
+                img: "/images/food/paneer.jpg",
+                tab: "mess-skip" as AppTab,
+              },
+              {
+                eyebrow: "VERIFIED SERVINGS",
+                title: "Portion Truth",
+                sub: "Real plate sizes & per-head spend",
+                bg: "bg-gradient-to-b from-[#EDE9FE] to-[#F5F3FF]",
+                img: "/images/food/biryani.jpg",
+                tab: "reviews" as AppTab,
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                onClick={() => onNavigateTab(card.tab)}
+                className={`apple-shelf-card w-[280px] min-w-[280px] @sm:w-[330px] @sm:min-w-[330px] h-[360px] ${card.bg} p-6 flex flex-col justify-between relative overflow-hidden cursor-pointer`}
+              >
+                <div className="space-y-1 relative z-10">
+                  <div className="text-[11px] font-bold tracking-wider uppercase text-[#6E6E73]">
+                    {card.eyebrow}
+                  </div>
+                  <div className="text-[26px] font-semibold tracking-[-0.02em] text-[#1D1D1F] leading-tight">
+                    {card.title}
+                  </div>
+                  <div className="text-[14px] font-medium text-[#1D1D1F]/75">
+                    {card.sub}
+                  </div>
+                </div>
+
+                <div className="relative w-full h-44 rounded-2xl overflow-hidden shadow-md mt-3">
+                  <Image
+                    src={card.img}
+                    alt={card.title}
+                    fill
+                    sizes="330px"
+                    className="object-cover"
+                  />
+                </div>
+
+                <span className="absolute bottom-5 right-5 w-9 h-9 rounded-full bg-white text-[#1D1D1F] shadow-md flex items-center justify-center">
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* 2. "Aarush, what's on your mind?" Circular Dish Plates */}
-        <section className="space-y-5 min-w-0">
+        <section className="space-y-5 min-w-0 bg-white rounded-3xl p-5 @sm:p-7 shadow-2xs border border-black/5">
           <div className="flex items-center justify-between">
-            <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
-              Aarush, what&apos;s on your mind?
+            <h2 className="text-lg @sm:text-[26px] font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+              Aarush, what&apos;s on your mind?{" "}
+              <span className="text-[#6E6E73] font-medium hidden @md:inline">
+                Pick a craving.
+              </span>
             </h2>
             <div className="flex items-center gap-2">
               {activeFoodFilter && (
@@ -522,16 +635,16 @@ export default function StorefrontView({
               <button
                 onClick={() => scrollRail(round1Ref, -1)}
                 aria-label="Scroll round 1 left"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => scrollRail(round1Ref, 1)}
                 aria-label="Scroll round 1 right"
-                className="w-9 h-9 rounded-full bg-[#02060C]/8 hover:bg-[#02060C]/15 flex items-center justify-center cursor-pointer"
+                className="apple-paddle-btn flex items-center justify-center cursor-pointer"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -790,6 +903,59 @@ export default function StorefrontView({
               <Mic className="w-6 h-6" />
             </button>
             <div className="text-xs font-extrabold">Tap Mic or Type Hinglish</div>
+          </div>
+        </section>
+
+        {/* APPLE CAREERS-INSPIRED "OUR VALUES" PILLARS SECTION */}
+        <section className="rounded-3xl bg-[#1D1D1F] text-white p-6 @sm:p-10 space-y-6">
+          <div className="max-w-2xl space-y-1.5">
+            <div className="text-xs font-bold uppercase tracking-widest text-[#FF5200]">
+              Built for Bhopal Dining
+            </div>
+            <h2 className="text-2xl @sm:text-4xl font-semibold tracking-[-0.025em] leading-tight">
+              Our values are part of every table booked here.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-4 gap-4">
+            {[
+              {
+                title: "Zero Last-Minute Flakes",
+                desc: "Every friend puts ₹99 skin-in-the-game via UPI before the table confirms.",
+                cta: "Explore Squad Lock-In ›",
+                tab: "squad-lockin" as AppTab,
+              },
+              {
+                title: "Honest Portions",
+                desc: "Verified student serving counts stop group over-ordering and wasted bills.",
+                cta: "Read Portion Truth ›",
+                tab: "reviews" as AppTab,
+              },
+              {
+                title: "Budget Precision",
+                desc: "Feed 4 to 16 friends cleanly inside one fixed rupee limit.",
+                cta: "Open Party Planner ›",
+                tab: "party-planner" as AppTab,
+              },
+              {
+                title: "Voice-First MCP",
+                desc: "Natural Hinglish voice connected directly to Swiggy Food & Dineout APIs.",
+                cta: "Try Voice Concierge ›",
+                tab: "discover" as AppTab,
+              },
+            ].map((v) => (
+              <div
+                key={v.title}
+                onClick={() => (v.tab === "discover" ? onOpenVoice() : onNavigateTab(v.tab))}
+                className="rounded-2xl bg-[#2A2A2D] hover:bg-[#323236] p-5 flex flex-col justify-between gap-4 transition cursor-pointer"
+              >
+                <div className="space-y-2">
+                  <div className="text-base font-semibold text-[#F5F5F7]">{v.title}</div>
+                  <p className="text-xs text-[#A1A1A6] leading-relaxed">{v.desc}</p>
+                </div>
+                <span className="text-xs font-semibold text-[#2997FF]">{v.cta}</span>
+              </div>
+            ))}
           </div>
         </section>
 

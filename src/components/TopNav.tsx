@@ -61,10 +61,10 @@ export default function TopNav({
 
   return (
     <header
-      className={`${mobilePreview ? "relative" : "sticky top-0"} z-40 w-full overflow-x-clip transition-colors ${
+      className={`${mobilePreview ? "relative" : "sticky top-0"} z-40 w-full overflow-x-clip transition-colors backdrop-blur-xl ${
         isHomeHero
-          ? "bg-[#FF5200] text-white"
-          : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"
+          ? "bg-[#FF5200]/95 text-white border-b border-white/15"
+          : "bg-white/85 text-[#1d1d1f] shadow-[0_12px_32px_-18px_rgba(0,0,0,0.12)] border-b border-black/6"
       }`}
     >
       <div className="max-w-[1260px] mx-auto px-3 sm:px-6 h-[74px] flex items-center justify-between gap-2 min-w-0">

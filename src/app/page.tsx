@@ -426,9 +426,9 @@ export default function HomePage() {
       )}
 
       <main
-        className={`flex-1 w-full min-w-0 overflow-x-clip transition-all ${mobilePreview
-          ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-white overflow-y-auto max-h-[820px]"
-          : ""
+        className={`flex-1 w-full min-w-0 overflow-x-clip @container transition-all ${mobilePreview
+          ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-[#F5F5F7] overflow-y-auto max-h-[820px]"
+          : "bg-[#F5F5F7]"
           }`}
       >
         {activeTab === "discover" ? (
@@ -520,7 +520,7 @@ export default function HomePage() {
       </main>
 
       {/* Authentic Swiggy #F0F0F5 Footer */}
-      <footer className="bg-[#F0F0F5] border-t border-black/8 py-12 px-4 sm:px-6">
+      <footer className="bg-[#F5F5F7] border-t border-black/8 py-12 px-4 sm:px-6">
         <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-5 gap-8 text-sm">
           <div className="md:col-span-2 space-y-2.5">
             <SwiggyLogo variant="orange" size="md" />
