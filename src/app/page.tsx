@@ -1,0 +1,417 @@
+"use client";
+
+import React, { useState, useCallback } from "react";
+import TopNav from "@/components/TopNav";
+import StorefrontView from "@/components/StorefrontView";
+import SquadLockInView from "@/components/SquadLockInView";
+import PartyPlannerView from "@/components/PartyPlannerView";
+import MessSkipView from "@/components/MessSkipView";
+import ReviewsView from "@/components/ReviewsView";
+import VoiceCopilotDock from "@/components/VoiceCopilotDock";
+import McpInspectorDrawer from "@/components/McpInspectorDrawer";
+import CartDrawer from "@/components/CartDrawer";
+import { INITIAL_SQUAD_SESSION, RESTAURANTS } from "@/lib/iiit-bhopal-data";
+import { createMcpTrace } from "@/lib/swiggy-mcp";
+import { routeVoiceCommand } from "@/lib/voice-router";
+import {
+  AppTab,
+  CartItem,
+  McpToolTrace,
+  MenuItem,
+  PartyPlanCombo,
+  Restaurant,
+  SquadSession,
+  StudentReview,
+  SwiggyMode,
+  VoiceMessage,
+} from "@/lib/types";
+
+export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<AppTab>("squad-lockin");
+  const [mode, setMode] = useState<SwiggyMode>("demo");
+  const [restaurants, setRestaurants] = useState<Restaurant[]>(RESTAURANTS);
+  const [squad, setSquad] = useState<SquadSession>(INITIAL_SQUAD_SESSION);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  const [partyParams, setPartyParams] = useState({
+    headcount: 8,
+    totalBudget: 2400,
+    vegOnly: false,
+  });
+
+  const [selectedReviewRestId, setSelectedReviewRestId] = useState<string>(
+    RESTAURANTS[0].id
+  );
+
+  const [mobilePreview, setMobilePreview] = useState(false);
+  const [mcpOpen, setMcpOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const [traces, setTraces] = useState<McpToolTrace[]>([
+    {
+      id: "mcp-init-1",
+      timestamp: "18:10:00",
+      server: "swiggy-dineout",
+      endpoint: "https://mcp.swiggy.com/dineout",
+      toolName: "get_saved_locations",
+      mode: "demo",
+      requestPayload: { user_campus: "IIIT Bhopal · Bhauri" },
+      responseSummary:
+        "Resolved IIIT Bhopal (23.3106° N, 77.3198° E) · 5 Dineout partner cafes nearby.",
+      latencyMs: 92,
+      status: "success",
+    },
+  ]);
+
+  const [voiceMessages, setVoiceMessages] = useState<VoiceMessage[]>([
+    {
+      id: "vm-init",
+      role: "assistant",
+      text: "Hey! Main Swiggy Voice MCP Concierge hoon. Bolo: '8 friends ke liye 2400 mein party plan banao' ya 'Sagar Gaire mein 6 log ka table lock karo'.",
+      timestamp: "Now",
+    },
+  ]);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3000);
+  }, []);
+
+  const logMcp = useCallback(
+    (
+      toolName: string,
+      payload: Record<string, unknown>,
+      summary: string,
+      server: McpToolTrace["server"] = "swiggy-dineout"
+    ) => {
+      const trace = createMcpTrace({
+        server,
+        toolName,
+        mode,
+        requestPayload: payload,
+        responseSummary: summary,
+      });
+      setTraces((prev) => [trace, ...prev].slice(0, 30));
+    },
+    [mode]
+  );
+
+  const handleToggleMode = () => {
+    const next = mode === "demo" ? "live-mcp" : "demo";
+    setMode(next);
+    showToast(
+      next === "live-mcp"
+        ? "Switched to Live Swiggy MCP Probe Mode"
+        : "Switched to Campus Demo Simulator Mode"
+    );
+  };
+
+  const handleStartSquadForRestaurant = (rest: Restaurant, seats?: number, slot?: string, estBill?: number) => {
+    const targetSeats = seats ?? squad.targetSeats;
+    const names = [
+      "Aarush (You · Host)",
+      "Rohan Verma",
+      "Ananya Tiwari",
+      "Kabir Singhania",
+      "Priya Nair",
+      "Devansh Kulkarni",
+      "Ishaan Gupta",
+      "Sneha Patel",
+      "Vikram Joshi",
+      "Meera Nair",
+    ];
+    const members = Array.from({ length: targetSeats }).map((_, idx) => ({
+      id: `m-${idx + 1}`,
+      name: names[idx % names.length],
+      upiHandle: `student${idx + 1}@okicici`,
+      isHost: idx === 0,
+      status: idx === 0 ? ("locked" as const) : ("pending" as const),
+      lockedAmount: idx === 0 ? squad.tokenPerPerson : 0,
+      lockedAt: idx === 0 ? "Just now" : undefined,
+    }));
+
+    setSquad({
+      ...squad,
+      restaurantId: rest.id,
+      restaurantName: rest.name,
+      slotTime: slot || rest.slots[1]?.time || rest.slots[0]?.time || "8:00 PM",
+      targetSeats,
+      estimatedBill: estBill ?? rest.costPerPerson * targetSeats,
+      members,
+      tableConfirmed: false,
+      billSettled: false,
+      bookingRef: undefined,
+    });
+    setActiveTab("squad-lockin");
+    logMcp(
+      "dineout_get_slots",
+      { restaurant_id: rest.id, seats: targetSeats },
+      `Loaded Squad Lock-In configurator for ${rest.name}`
+    );
+  };
+
+  const handleLockPlanToSquad = (plan: PartyPlanCombo) => {
+    handleStartSquadForRestaurant(
+      plan.restaurant,
+      partyParams.headcount,
+      plan.recommendedSlot,
+      plan.totalPrice
+    );
+    showToast(`Loaded ${plan.restaurant.name} (₹${plan.totalPrice}) into Squad Lock-In!`);
+  };
+
+  const handleClaimMessDeal = (rest: Restaurant) => {
+    const deal = rest.messSkipDeal!;
+    handleStartSquadForRestaurant(
+      rest,
+      Math.max(4, deal.minGroupSize),
+      rest.slots[1]?.time || "8:00 PM",
+      deal.flashPricePerHead * Math.max(4, deal.minGroupSize)
+    );
+    showToast(`Mess-Skip Flash Deal applied at ${rest.name}!`);
+  };
+
+  const handleAddToCart = (rest: Restaurant, item: MenuItem, qty = 1) => {
+    setOrderPlaced(false);
+    setCart((prev) => {
+      const existing = prev.find((c) => c.item.id === item.id);
+      if (existing) {
+        return prev.map((c) =>
+          c.item.id === item.id ? { ...c, quantity: c.quantity + qty } : c
+        );
+      }
+      return [...prev, { restaurantId: rest.id, restaurantName: rest.name, item, quantity: qty }];
+    });
+    logMcp(
+      "food_update_cart",
+      { restaurant_id: rest.id, item: item.name, qty },
+      `Added ${qty}x ${item.name} (₹${item.price * qty}) to Squad Cart`,
+      "swiggy-food"
+    );
+    showToast(`Added ${qty}× ${item.name} to Cart`);
+  };
+
+  const handleAddReview = (restaurantId: string, review: StudentReview) => {
+    setRestaurants((prev) =>
+      prev.map((r) =>
+        r.id === restaurantId
+          ? {
+              ...r,
+              reviewCount: r.reviewCount + 1,
+              reviews: [review, ...r.reviews],
+            }
+          : r
+      )
+    );
+    showToast("Verified student review published!");
+  };
+
+  const handleVoiceCommand = (transcript: string) => {
+    const userMsg: VoiceMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      text: transcript,
+      timestamp: "Now",
+    };
+
+    const intent = routeVoiceCommand(transcript, restaurants);
+
+    if (intent.switchTab) setActiveTab(intent.switchTab);
+    if (intent.partyParams) {
+      setPartyParams((p) => ({
+        headcount: intent.partyParams!.headcount,
+        totalBudget: intent.partyParams!.totalBudget,
+        vegOnly: intent.partyParams!.vegOnly ?? p.vegOnly,
+      }));
+    }
+    if (intent.lockInRestaurantId) {
+      const rest = restaurants.find((r) => r.id === intent.lockInRestaurantId);
+      if (rest) {
+        handleStartSquadForRestaurant(rest, intent.lockInSeats, intent.lockInSlot);
+      }
+    }
+    if (intent.addToCartItem) {
+      const rest = restaurants.find((r) => r.id === intent.addToCartItem!.restaurantId);
+      const item = rest?.menu.find((m) => m.id === intent.addToCartItem!.itemId);
+      if (rest && item) handleAddToCart(rest, item, intent.addToCartItem.qty);
+    }
+    if (intent.openReviewsForRestaurantId) {
+      setSelectedReviewRestId(intent.openReviewsForRestaurantId);
+    }
+
+    logMcp(intent.toolName, intent.payload, intent.replyText, intent.server);
+
+    const botMsg: VoiceMessage = {
+      id: `a-${Date.now() + 1}`,
+      role: "assistant",
+      text: intent.replyText,
+      timestamp: "Now",
+      toolCalled: intent.toolName,
+    };
+
+    setVoiceMessages((prev) => [...prev, userMsg, botMsg]);
+
+    if (ttsEnabled && typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(intent.replyText);
+        utter.lang = "en-IN";
+        utter.rate = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Ignore TTS playback errors in headless browsers
+      }
+    }
+  };
+
+  const totalCartItems = cart.reduce((s, c) => s + c.quantity, 0);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
+      <TopNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        mode={mode}
+        onToggleMode={handleToggleMode}
+        mcpTraceCount={traces.length}
+        onOpenMcpDrawer={() => setMcpOpen(true)}
+        cartCount={totalCartItems}
+        onOpenCart={() => setCartOpen(true)}
+        mobilePreview={mobilePreview}
+        onToggleMobilePreview={() => setMobilePreview(!mobilePreview)}
+        onOpenVoiceDock={() => setVoiceOpen(true)}
+      />
+
+      {toast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg">
+          {toast}
+        </div>
+      )}
+
+      <main
+        className={`flex-1 mx-auto w-full px-4 sm:px-6 py-6 transition-all ${
+          mobilePreview
+            ? "max-w-[420px] border-x-8 border-y-[14px] border-slate-900 rounded-[2.5rem] my-6 shadow-2xl bg-[#FAFAFA] overflow-y-auto max-h-[820px]"
+            : "max-w-7xl"
+        }`}
+      >
+        {activeTab === "discover" && (
+          <StorefrontView
+            restaurants={restaurants}
+            onNavigateTab={setActiveTab}
+            onStartSquadForRestaurant={(r) => handleStartSquadForRestaurant(r)}
+            onOpenReviewsForRestaurant={(id) => {
+              setSelectedReviewRestId(id);
+              setActiveTab("reviews");
+            }}
+            onAddToCart={(r, item) => handleAddToCart(r, item, 1)}
+            onOpenVoice={() => setVoiceOpen(true)}
+          />
+        )}
+
+        {activeTab === "squad-lockin" && (
+          <SquadLockInView
+            restaurants={restaurants}
+            squad={squad}
+            onUpdateSquad={setSquad}
+            onLogMcp={(tool, payload, summary) =>
+              logMcp(tool, payload, summary, "swiggy-dineout")
+            }
+          />
+        )}
+
+        {activeTab === "party-planner" && (
+          <PartyPlannerView
+            restaurants={restaurants}
+            headcount={partyParams.headcount}
+            totalBudget={partyParams.totalBudget}
+            vegOnly={partyParams.vegOnly}
+            onChangeParams={setPartyParams}
+            onLockPlanToSquad={handleLockPlanToSquad}
+            onLogMcp={(tool, payload, summary) =>
+              logMcp(tool, payload, summary, "swiggy-food")
+            }
+          />
+        )}
+
+        {activeTab === "mess-skip" && (
+          <MessSkipView
+            restaurants={restaurants}
+            onClaimDealToSquad={handleClaimMessDeal}
+            onLogMcp={(tool, payload, summary) =>
+              logMcp(tool, payload, summary, "squad-protocol")
+            }
+          />
+        )}
+
+        {activeTab === "reviews" && (
+          <ReviewsView
+            restaurants={restaurants}
+            selectedRestaurantId={selectedReviewRestId}
+            onSelectRestaurant={setSelectedReviewRestId}
+            onAddReview={handleAddReview}
+            onLogMcp={(tool, payload, summary) =>
+              logMcp(tool, payload, summary, "swiggy-dineout")
+            }
+          />
+        )}
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white py-3 px-6 text-center text-[11px] text-slate-500">
+        Swiggy Food for Thought 2.0 Prototype · IIIT Bhopal Pilot · Official MCP Endpoints (
+        <span className="font-mono">mcp.swiggy.com/food</span> &{" "}
+        <span className="font-mono">mcp.swiggy.com/dineout</span>) + Demo Mode Simulator
+      </footer>
+
+      <VoiceCopilotDock
+        isOpen={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        messages={voiceMessages}
+        onSubmitCommand={handleVoiceCommand}
+        ttsEnabled={ttsEnabled}
+        onToggleTts={() => setTtsEnabled(!ttsEnabled)}
+      />
+
+      <McpInspectorDrawer
+        isOpen={mcpOpen}
+        onClose={() => setMcpOpen(false)}
+        traces={traces}
+      />
+
+      <CartDrawer
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        items={cart}
+        onRemoveItem={(id) => setCart((prev) => prev.filter((c) => c.item.id !== id))}
+        onClearCart={() => setCart([])}
+        onSendToSquadLockIn={() => {
+          const subtotal = cart.reduce((s, x) => s + x.item.price * x.quantity, 0);
+          const firstRest =
+            restaurants.find((r) => r.id === cart[0]?.restaurantId) || restaurants[0];
+          setCartOpen(false);
+          handleStartSquadForRestaurant(firstRest, squad.targetSeats, undefined, subtotal);
+        }}
+        onPlaceFoodMcpOrder={() => {
+          setOrderPlaced(true);
+          logMcp(
+            "food_place_order",
+            {
+              items: cart.map((c) => `${c.quantity}x ${c.item.name}`),
+              delivery_address: "IIIT Bhopal Hostel Block B",
+            },
+            `Placed group food order via Swiggy Food MCP (${cart.length} line items).`,
+            "swiggy-food"
+          );
+          setCart([]);
+        }}
+        orderPlaced={orderPlaced}
+      />
+    </div>
+  );
+}
