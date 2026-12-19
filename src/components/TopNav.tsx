@@ -77,15 +77,15 @@ export default function TopNav({
           <button
             onClick={onOpenMap}
             title="Open Bhopal Google Maps Explorer"
-            className="hidden xl:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b border-black/25 text-[#1D1D1F]/80 hover:text-[#FF5200] hover:border-[#FF5200] transition outline-none"
+            className="hidden 2xl:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b border-black/25 text-[#1D1D1F]/80 hover:text-[#FF5200] hover:border-[#FF5200] transition outline-none"
           >
             <MapPin className="w-3.5 h-3.5 shrink-0 text-[#FF5200]" />
-            <span className="w-[132px] truncate text-left">{activeAnchor.label}</span>
+            <span className="w-[125px] truncate text-left">{activeAnchor.label}</span>
           </button>
         </div>
 
         {/* Center Constant Navigation */}
-        <nav className="hidden xl:flex items-center gap-1 min-w-0">
+        <nav className="hidden lg:flex items-center gap-1 min-w-0">
           {NAV_TABS.map((t) => {
             const active = activeTab === t.id;
             return (
@@ -169,7 +169,7 @@ export default function TopNav({
       </div>
 
       {/* Split-screen / Tablet / Mobile Sub-navigation */}
-      <div className="xl:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#F5F5F7] border-t border-black/6">
+      <div className="lg:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#F5F5F7] border-t border-black/6">
         {NAV_TABS.map((t) => {
           const active = activeTab === t.id;
           return (
