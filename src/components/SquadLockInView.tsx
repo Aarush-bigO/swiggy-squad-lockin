@@ -313,11 +313,11 @@ export default function SquadLockInView({
               </span>
             </div>
             <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
-              {selectedRestaurant.name} · Squad Lock-In
+              {selectedRestaurant.name}
             </h1>
             <p className="text-sm text-white/85 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#FFB26B] shrink-0" />
-              <span className="truncate">{selectedRestaurant.fullAddress}</span>
+              <span className="truncate">{selectedRestaurant.area} · ₹99 UPI Squad Lock</span>
             </p>
           </div>
 
@@ -341,10 +341,10 @@ export default function SquadLockInView({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-extrabold text-[#02060C]">
-            Pick Your Bhopal Table ({restaurants.length} Partner Outlets)
+            Pick Table ({restaurants.length})
           </h2>
           <span className="text-xs font-semibold text-[#02060C]/55">
-            Tap any cafe photo to switch lobby
+            Tap to switch
           </span>
         </div>
 

@@ -84,15 +84,15 @@ export default function MessSkipView({
       <div className="rounded-3xl bg-gradient-to-br from-[#FF5200] via-[#F24B00] to-[#FF8748] text-white p-6 @sm:p-8 shadow-md relative overflow-hidden">
         <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6 items-center relative z-10">
           <div className="@lg:col-span-7 space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
               <Flame className="w-3.5 h-3.5" />
-              <span>Tue–Thu Crowdsourced Hostel Demand Surge</span>
-            </div>
+              <span>Tue–Thu Surge</span>
+            </span>
             <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Mess-Skip Flash Deals across Bhopal
+              Mess-Skip Deals
             </h1>
             <p className="text-sm text-[#FFEDE3]">
-              Jab hostel mess menu weak hota hai, Swiggy crowdsourced student polls &amp; order spikes se nearby cafes ko surge signal bhejta hai — aur instant ₹149–₹259/head squad drops unlock hote hain!
+              Live student poll unlocks ₹149–₹259/head drops.
             </p>
 
             {/* Circular Dish Temptations */}
@@ -195,9 +195,7 @@ export default function MessSkipView({
                     }`}
                   >
                     <Sparkles className="w-3 h-3" />
-                    {unlocked
-                      ? `UNLOCKED (${skipPct}% >= ${deal.triggerThresholdPct}%)`
-                      : `Unlocks at ${deal.triggerThresholdPct}%`}
+                    {unlocked ? "UNLOCKED" : `At ${deal.triggerThresholdPct}%`}
                   </span>
 
                   {/* Zomato Blue Ribbon */}

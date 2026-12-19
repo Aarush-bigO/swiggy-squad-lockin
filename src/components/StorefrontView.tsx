@@ -123,44 +123,32 @@ function DineoutCard({
         </div>
       </div>
 
-      {/* Metadata + Street Address + 3-Tier Swiggy Offer Stack */}
-      <div className="p-3.5 space-y-2">
-        <div className="space-y-0.5 text-[13px] text-[#02060C]/65 tracking-[-0.3px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate font-semibold text-[#02060C]/80">
-              {rest.cuisines.slice(0, 2).join(" • ")}
-            </span>
-            <span className="shrink-0 font-bold text-[#02060C]/80">
-              ₹{rest.avgCostForTwo} for two
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2 text-[12px]">
-            <span className="truncate">{rest.fullAddress}</span>
-          </div>
+      {/* Metadata + Area + Single Clean Offer Bar */}
+      <div className="p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-[13px] text-[#02060C]/65 tracking-[-0.2px]">
+          <span className="truncate font-semibold text-[#02060C]/80">
+            {rest.cuisines.slice(0, 2).join(" • ")}
+          </span>
+          <span className="shrink-0 font-bold text-[#02060C]/85">
+            ₹{rest.avgCostForTwo} for two
+          </span>
         </div>
+        <div className="text-[12px] text-[#02060C]/55 truncate">{rest.area}</div>
 
         <div
           onClick={(e) => {
             e.stopPropagation();
             onStartSquad();
           }}
-          className="rounded-lg bg-[#1BA672] hover:bg-[#169162] text-white px-2.5 py-1.5 flex items-center justify-between text-xs font-bold transition"
+          className="rounded-xl bg-[#1BA672] hover:bg-[#169162] text-white px-3 py-2 flex items-center justify-between text-xs font-bold transition"
         >
           <span className="flex items-center gap-1.5 truncate">
             <BadgePercent className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{rest.preBookOffer}</span>
           </span>
-          <span className="shrink-0 ml-2 text-[11px] bg-white/20 px-1.5 py-0.5 rounded">
+          <span className="shrink-0 ml-2 text-[11px] bg-white/20 px-2 py-0.5 rounded-full">
             Lock ₹99
           </span>
-        </div>
-
-        <div className="rounded-lg bg-[#C8F3E2]/65 text-[#1BA672] px-2.5 py-1.5 text-xs font-semibold truncate">
-          {rest.bankOffer}
-        </div>
-
-        <div className="text-[12px] font-semibold text-[#5134B6] truncate px-0.5">
-          {rest.couponLine}
         </div>
       </div>
     </div>
@@ -242,19 +230,8 @@ export default function StorefrontView({
 
   return (
     <div className="bg-[#F5F5F7] w-full min-w-0 overflow-x-clip">
-      {/* APPLE-STYLE ANNOUNCEMENT RIBBON */}
-      <div className="bg-[#F5F5F7] border-b border-black/6 py-2.5 px-4 text-center text-[12px] @sm:text-[13px] font-medium text-[#1D1D1F] tracking-[-0.014em]">
-        Lock group tables with <span className="font-bold">₹99 UPI tokens</span> — 100% auto-deducts from your final Bhopal bill.{" "}
-        <button
-          onClick={() => onNavigateTab("squad-lockin")}
-          className="text-[#0066CC] hover:underline font-semibold cursor-pointer"
-        >
-          Try Squad Lock-In &rsaquo;
-        </button>
-      </div>
-
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
-      <section className="relative w-full bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 @sm:px-6">
+      <section className="relative w-full bg-[#FF5200] overflow-hidden pt-7 pb-12 px-4 @sm:px-6">
         {/* Official flanking food art from Swiggy CDN */}
         <div className="hidden @lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 @xl:w-56">
           <Image
@@ -278,12 +255,12 @@ export default function StorefrontView({
         </div>
 
         <div className="max-w-[1040px] mx-auto relative z-10 space-y-7">
-          <div className="text-center max-w-3xl mx-auto space-y-2">
-            <h1 className="text-3xl @sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
-              Lock squad tables, split treats &amp; discover Bhopal&apos;s best spots!
+          <div className="text-center max-w-2xl mx-auto space-y-1.5">
+            <h1 className="text-3xl @sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.1]">
+              Eat out. Split zero stress.
             </h1>
-            <p className="text-sm @sm:text-base text-white/90 font-medium">
-              {restaurants.length} Verified Bhopal Restaurants · Live Google Maps Pins · ₹99 UPI Squad Lock-In
+            <p className="text-sm text-white/90 font-medium">
+              {restaurants.length} Bhopal cafes · ₹99 UPI Squad Lock
             </p>
           </div>
 
@@ -343,16 +320,13 @@ export default function StorefrontView({
               onClick={() => onNavigateTab("squad-lockin")}
               className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
             >
-              <div className="space-y-1 relative z-10 pr-20">
+              <div className="space-y-1.5 relative z-10 pr-24">
                 <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
-                  SQUAD LOCK-IN
+                  Squad Lock-In
                 </div>
-                <div className="text-sm font-semibold text-[#02060C]/50 uppercase tracking-tight">
-                  UPI TABLE ESCROW
+                <div className="text-xs font-semibold text-[#FF5200]">
+                  ₹99 UPI table escrow
                 </div>
-                <span className="inline-block mt-2 px-3 py-1 rounded-full bg-gradient-to-r from-[#FFEDE3] to-white text-[#FF5200] text-xs font-extrabold">
-                  ₹99 LOCK · ZERO FLAKES
-                </span>
               </div>
               <div className="relative z-10 pt-6">
                 <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">
@@ -376,16 +350,13 @@ export default function StorefrontView({
               onClick={() => onNavigateTab("party-planner")}
               className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
             >
-              <div className="space-y-1 relative z-10 pr-20">
+              <div className="space-y-1.5 relative z-10 pr-24">
                 <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
-                  PARTY PLANNER
+                  Party Planner
                 </div>
-                <div className="text-sm font-semibold text-[#02060C]/50 uppercase tracking-tight">
-                  BUDGET + HEADCOUNT
+                <div className="text-xs font-semibold text-[#FF5200]">
+                  Budget + headcount combos
                 </div>
-                <span className="inline-block mt-2 px-3 py-1 rounded-full bg-gradient-to-r from-[#FFEDE3] to-white text-[#FF5200] text-xs font-extrabold">
-                  COMBOS UNDER ₹250/HEAD
-                </span>
               </div>
               <div className="relative z-10 pt-6">
                 <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">
@@ -409,16 +380,13 @@ export default function StorefrontView({
               onClick={() => onNavigateTab("mess-skip")}
               className="group bg-white rounded-[28px] p-6 relative overflow-hidden min-h-[245px] flex flex-col justify-between shadow-xl hover:-translate-y-1 transition-transform cursor-pointer"
             >
-              <div className="space-y-1 relative z-10 pr-20">
+              <div className="space-y-1.5 relative z-10 pr-24">
                 <div className="text-[22px] font-extrabold tracking-tight text-[#02060C]/90 leading-tight">
-                  MESS-SKIP DEALS
+                  Mess-Skip
                 </div>
-                <div className="text-sm font-semibold text-[#02060C]/50 uppercase tracking-tight">
-                  TUE–THU CAMPUS SURGE
+                <div className="text-xs font-semibold text-[#1BA672]">
+                  Tue–Thu up to 30% off
                 </div>
-                <span className="inline-block mt-2 px-3 py-1 rounded-full bg-gradient-to-r from-[#E6F7F0] to-white text-[#1BA672] text-xs font-extrabold">
-                  74% SKIPPING · UPTO 30% OFF
-                </span>
               </div>
               <div className="relative z-10 pt-6">
                 <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5200] group-hover:bg-[#e54900] text-white text-xs font-bold">

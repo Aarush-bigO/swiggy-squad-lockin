@@ -107,21 +107,21 @@ export default function ReviewsView({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#24963F] text-white text-xs font-extrabold">
                 <Scale className="w-3.5 h-3.5" />
-                Portion Truth {activeRest.portionScore}/5
+                Portion {activeRest.portionScore}/5
               </span>
               <span className="px-2.5 py-1 rounded-full bg-[#256FEF] text-white text-xs font-extrabold">
-                Real Cost: ₹{activeRest.costPerPerson} for one
+                ₹{activeRest.costPerPerson}/head
               </span>
               <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-bold">
-                {activeRest.reviewCount} Verified Ratings
+                {activeRest.reviewCount} reviews
               </span>
             </div>
             <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
-              {activeRest.name} · Portion &amp; Review Truth
+              {activeRest.name}
             </h1>
             <p className="text-xs @sm:text-sm text-white/85 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#FF5200] shrink-0" />
-              <span className="truncate">{activeRest.fullAddress}</span>
+              <span className="truncate">{activeRest.area}</span>
             </p>
           </div>
 

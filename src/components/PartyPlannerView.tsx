@@ -132,13 +132,13 @@ export default function PartyPlannerView({
           <div className="space-y-1.5 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-extrabold">
               <Calculator className="w-3.5 h-3.5" />
-              <span>Total Budget + Headcount Party Optimizer</span>
+              <span>Party Planner</span>
             </span>
             <h1 className="text-2xl @sm:text-4xl font-extrabold tracking-tight">
-              Feed the entire squad inside one budget!
+              One budget. Full table.
             </h1>
             <p className="text-sm text-white/90">
-              Pick a treat preset or slide your headcount &amp; budget — instant portion-verified combos across Bhopal.
+              Slide headcount &amp; budget for instant combos.
             </p>
           </div>
 
