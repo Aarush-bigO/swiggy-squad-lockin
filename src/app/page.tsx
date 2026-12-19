@@ -76,7 +76,7 @@ export default function HomePage() {
       mode: "demo",
       requestPayload: { city: "Bhopal", anchor: "DB City Mall · MP Nagar" },
       responseSummary:
-        "Resolved Bhopal GPS grid (23.2330° N, 77.4295° E) · 20 Dineout cafes loaded.",
+        "Resolved Bhopal GPS grid (23.2330° N, 77.4295° E) · 23 Dineout cafes loaded.",
       latencyMs: 92,
       status: "success",
     },
