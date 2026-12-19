@@ -64,7 +64,11 @@ export interface Restaurant {
   costPerPerson: number;
   portionScore: number; // out of 5
   dineoutPartner: boolean;
+  imagePath: string;
   heroGradient: string;
+  preBookOffer: string;
+  bankOffer: string;
+  couponLine: string;
   badgeText: string;
   deliveryMins: number;
   slots: DineoutSlot[];

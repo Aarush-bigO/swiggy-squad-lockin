@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-swiggy",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -13,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Swiggy Squad Lock-In | Dineout + Voice MCP Concierge",
+  title: "Swiggy · Squad Lock-In, Dineout & Voice MCP Concierge",
   description:
-    "Swiggy Food for Thought 2.0 Prototype: Squad UPI Lock-In, Public Portion Reviews, Mess-Skip Weekday Deals, Budget Party Planner & Swiggy Voice MCP Concierge.",
+    "Order food, lock squad tables with ₹99 UPI tokens, view verified campus portion reviews, unlock mess-skip deals, and plan treats via Swiggy Voice MCP.",
 };
 
 export default function RootLayout({
@@ -26,9 +27,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FAFAFA] text-slate-900 flex flex-col">
+      <body className="min-h-full bg-white text-[#02060C]/92 flex flex-col selection:bg-[#FF5200] selection:text-white">
         {children}
       </body>
     </html>

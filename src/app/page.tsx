@@ -10,6 +10,7 @@ import ReviewsView from "@/components/ReviewsView";
 import VoiceCopilotDock from "@/components/VoiceCopilotDock";
 import McpInspectorDrawer from "@/components/McpInspectorDrawer";
 import CartDrawer from "@/components/CartDrawer";
+import SwiggyLogo from "@/components/SwiggyLogo";
 import { INITIAL_SQUAD_SESSION, RESTAURANTS } from "@/lib/iiit-bhopal-data";
 import { createMcpTrace } from "@/lib/swiggy-mcp";
 import { routeVoiceCommand } from "@/lib/voice-router";
@@ -27,7 +28,7 @@ import {
 } from "@/lib/types";
 
 export default function HomePage() {
-  const [activeTab, setActiveTab] = useState<AppTab>("squad-lockin");
+  const [activeTab, setActiveTab] = useState<AppTab>("discover");
   const [mode, setMode] = useState<SwiggyMode>("demo");
   const [restaurants, setRestaurants] = useState<Restaurant[]>(RESTAURANTS);
   const [squad, setSquad] = useState<SquadSession>(INITIAL_SQUAD_SESSION);
@@ -112,7 +113,12 @@ export default function HomePage() {
     );
   };
 
-  const handleStartSquadForRestaurant = (rest: Restaurant, seats?: number, slot?: string, estBill?: number) => {
+  const handleStartSquadForRestaurant = (
+    rest: Restaurant,
+    seats?: number,
+    slot?: string,
+    estBill?: number
+  ) => {
     const targetSeats = seats ?? squad.targetSeats;
     const names = [
       "Aarush (You · Host)",
@@ -154,6 +160,7 @@ export default function HomePage() {
       { restaurant_id: rest.id, seats: targetSeats },
       `Loaded Squad Lock-In configurator for ${rest.name}`
     );
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleLockPlanToSquad = (plan: PartyPlanCombo) => {
@@ -256,6 +263,7 @@ export default function HomePage() {
     };
 
     setVoiceMessages((prev) => [...prev, userMsg, botMsg]);
+    setVoiceOpen(true);
 
     if (ttsEnabled && typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
@@ -273,10 +281,13 @@ export default function HomePage() {
   const totalCartItems = cart.reduce((s, c) => s + c.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
+    <div className="min-h-screen flex flex-col bg-white">
       <TopNav
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         mode={mode}
         onToggleMode={handleToggleMode}
         mcpTraceCount={traces.length}
@@ -289,84 +300,139 @@ export default function HomePage() {
       />
 
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#02060C] text-white text-xs font-bold shadow-xl">
           {toast}
         </div>
       )}
 
       <main
-        className={`flex-1 mx-auto w-full px-4 sm:px-6 py-6 transition-all ${
+        className={`flex-1 w-full transition-all ${
           mobilePreview
-            ? "max-w-[420px] border-x-8 border-y-[14px] border-slate-900 rounded-[2.5rem] my-6 shadow-2xl bg-[#FAFAFA] overflow-y-auto max-h-[820px]"
-            : "max-w-7xl"
+            ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-white overflow-y-auto max-h-[820px]"
+            : ""
         }`}
       >
-        {activeTab === "discover" && (
+        {activeTab === "discover" ? (
           <StorefrontView
             restaurants={restaurants}
             onNavigateTab={setActiveTab}
-            onStartSquadForRestaurant={(r) => handleStartSquadForRestaurant(r)}
+            onStartSquadForRestaurant={(r, slot) =>
+              handleStartSquadForRestaurant(r, undefined, slot)
+            }
             onOpenReviewsForRestaurant={(id) => {
               setSelectedReviewRestId(id);
               setActiveTab("reviews");
             }}
             onAddToCart={(r, item) => handleAddToCart(r, item, 1)}
             onOpenVoice={() => setVoiceOpen(true)}
+            onSubmitVoiceQuery={handleVoiceCommand}
           />
-        )}
+        ) : (
+          <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-8">
+            {activeTab === "squad-lockin" && (
+              <SquadLockInView
+                restaurants={restaurants}
+                squad={squad}
+                onUpdateSquad={setSquad}
+                onLogMcp={(tool, payload, summary) =>
+                  logMcp(tool, payload, summary, "swiggy-dineout")
+                }
+              />
+            )}
 
-        {activeTab === "squad-lockin" && (
-          <SquadLockInView
-            restaurants={restaurants}
-            squad={squad}
-            onUpdateSquad={setSquad}
-            onLogMcp={(tool, payload, summary) =>
-              logMcp(tool, payload, summary, "swiggy-dineout")
-            }
-          />
-        )}
+            {activeTab === "party-planner" && (
+              <PartyPlannerView
+                restaurants={restaurants}
+                headcount={partyParams.headcount}
+                totalBudget={partyParams.totalBudget}
+                vegOnly={partyParams.vegOnly}
+                onChangeParams={setPartyParams}
+                onLockPlanToSquad={handleLockPlanToSquad}
+                onLogMcp={(tool, payload, summary) =>
+                  logMcp(tool, payload, summary, "swiggy-food")
+                }
+              />
+            )}
 
-        {activeTab === "party-planner" && (
-          <PartyPlannerView
-            restaurants={restaurants}
-            headcount={partyParams.headcount}
-            totalBudget={partyParams.totalBudget}
-            vegOnly={partyParams.vegOnly}
-            onChangeParams={setPartyParams}
-            onLockPlanToSquad={handleLockPlanToSquad}
-            onLogMcp={(tool, payload, summary) =>
-              logMcp(tool, payload, summary, "swiggy-food")
-            }
-          />
-        )}
+            {activeTab === "mess-skip" && (
+              <MessSkipView
+                restaurants={restaurants}
+                onClaimDealToSquad={handleClaimMessDeal}
+                onLogMcp={(tool, payload, summary) =>
+                  logMcp(tool, payload, summary, "squad-protocol")
+                }
+              />
+            )}
 
-        {activeTab === "mess-skip" && (
-          <MessSkipView
-            restaurants={restaurants}
-            onClaimDealToSquad={handleClaimMessDeal}
-            onLogMcp={(tool, payload, summary) =>
-              logMcp(tool, payload, summary, "squad-protocol")
-            }
-          />
-        )}
-
-        {activeTab === "reviews" && (
-          <ReviewsView
-            restaurants={restaurants}
-            selectedRestaurantId={selectedReviewRestId}
-            onSelectRestaurant={setSelectedReviewRestId}
-            onAddReview={handleAddReview}
-            onLogMcp={(tool, payload, summary) =>
-              logMcp(tool, payload, summary, "swiggy-dineout")
-            }
-          />
+            {activeTab === "reviews" && (
+              <ReviewsView
+                restaurants={restaurants}
+                selectedRestaurantId={selectedReviewRestId}
+                onSelectRestaurant={setSelectedReviewRestId}
+                onAddReview={handleAddReview}
+                onLogMcp={(tool, payload, summary) =>
+                  logMcp(tool, payload, summary, "swiggy-dineout")
+                }
+              />
+            )}
+          </div>
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-3 px-6 text-center text-[11px] text-slate-500">
-        Swiggy Food for Thought 2.0 Prototype · IIIT Bhopal Pilot · Official MCP Endpoints (
-        <span className="font-mono">mcp.swiggy.com/food</span> &{" "}
-        <span className="font-mono">mcp.swiggy.com/dineout</span>) + Demo Mode Simulator
+      {/* Authentic Swiggy #F0F0F5 Footer */}
+      <footer className="bg-[#F0F0F5] border-t border-black/8 py-12 px-4 sm:px-6">
+        <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-5 gap-8 text-sm">
+          <div className="md:col-span-2 space-y-2.5">
+            <SwiggyLogo variant="orange" size="md" />
+            <p className="text-xs text-[#02060C]/60 max-w-xs leading-relaxed">
+              © 2026 Swiggy Squad Lock-In Prototype · Food for Thought 2.0 Campus Pilot (IIIT Bhopal). Built over Swiggy Food &amp; Dineout MCP specifications.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-bold text-[#02060C]/92">Features</div>
+            <ul className="space-y-1.5 text-xs text-[#02060C]/60">
+              <li>
+                <button onClick={() => setActiveTab("squad-lockin")} className="hover:text-[#FF5200] cursor-pointer">
+                  Squad UPI Lock-In
+                </button>
+              </li>
+              <li>
+                <button onClick={() => setActiveTab("party-planner")} className="hover:text-[#FF5200] cursor-pointer">
+                  Budget Party Planner
+                </button>
+              </li>
+              <li>
+                <button onClick={() => setActiveTab("mess-skip")} className="hover:text-[#FF5200] cursor-pointer">
+                  Mess-Skip Weekday Deals
+                </button>
+              </li>
+              <li>
+                <button onClick={() => setActiveTab("reviews")} className="hover:text-[#FF5200] cursor-pointer">
+                  Portion Truth Reviews
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-bold text-[#02060C]/92">Swiggy MCP</div>
+            <ul className="space-y-1.5 text-xs text-[#02060C]/60 font-mono">
+              <li>mcp.swiggy.com/food</li>
+              <li>mcp.swiggy.com/dineout</li>
+              <li>mcp.swiggy.com/im</li>
+            </ul>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-bold text-[#02060C]/92">Pilot Campus</div>
+            <ul className="space-y-1.5 text-xs text-[#02060C]/60">
+              <li>IIIT Bhopal (Bhauri)</li>
+              <li>New Market &amp; 10 No.</li>
+              <li>Kolar &amp; MP Nagar</li>
+            </ul>
+          </div>
+        </div>
       </footer>
 
       <VoiceCopilotDock

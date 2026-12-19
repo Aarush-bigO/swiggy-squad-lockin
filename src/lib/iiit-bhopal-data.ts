@@ -12,6 +12,32 @@ export const IIIT_BHOPAL_CAMPUS = {
   },
 };
 
+export const FOOD_MIND_ITEMS = [
+  { id: "biryani", label: "Biryani", image: "/images/food/biryani.jpg", query: "Biryani" },
+  { id: "burgers", label: "Burgers", image: "/images/food/burgers.jpg", query: "Burger" },
+  { id: "pizzas", label: "Pizzas", image: "/images/food/pizzas.jpg", query: "Pizza" },
+  { id: "paneer", label: "Paneer", image: "/images/food/paneer.jpg", query: "Paneer" },
+  { id: "thali", label: "North Indian", image: "/images/food/thali.jpg", query: "Thali" },
+  { id: "sandwich", label: "Sandwich", image: "/images/food/sandwich.jpg", query: "Sandwich" },
+  { id: "noodles", label: "Chinese", image: "/images/food/noodles.jpg", query: "Chinese" },
+  { id: "cakes", label: "Cakes", image: "/images/food/cakes.jpg", query: "Cake" },
+  { id: "coffee", label: "Cold Coffee", image: "/images/food/coffee.jpg", query: "Coffee" },
+  { id: "dosa", label: "South Indian", image: "/images/food/dosa.jpg", query: "Dosa" },
+  { id: "samosa", label: "Samosa", image: "/images/food/samosa.jpg", query: "Starter" },
+  { id: "momos", label: "Momos", image: "/images/food/momos.jpg", query: "Momos" },
+];
+
+export const CAMPUS_ZONES = [
+  "IIIT Bhopal · Bhauri Campus",
+  "New Market · Bhopal",
+  "10 No. Market · Arera",
+  "MP Nagar · Zone 1 & 2",
+  "Kolar Road · Bhopal",
+  "TT Nagar · Bhopal",
+  "Bhauri Bypass Hub",
+  "MANIT Square · Bhopal",
+];
+
 export const RESTAURANTS: Restaurant[] = [
   {
     id: "bapu-ki-kutia",
@@ -25,7 +51,11 @@ export const RESTAURANTS: Restaurant[] = [
     costPerPerson: 310,
     portionScore: 4.8,
     dineoutPartner: true,
+    imagePath: "/images/cafes/bapu-ki-kutia.jpg",
     heroGradient: "from-[#FF5200] via-[#FF7733] to-[#FFB26B]",
+    preBookOffer: "Flat 20% off on pre-booking",
+    bankOffer: "100% Squad UPI Token deducts from bill",
+    couponLine: "Portion Truth 4.8★ · True 2.5x Handi servings",
     badgeText: "Top Squad Pick · True 2.5x Portions",
     deliveryMins: 32,
     slots: [
@@ -148,7 +178,11 @@ export const RESTAURANTS: Restaurant[] = [
     costPerPerson: 215,
     portionScore: 4.9,
     dineoutPartner: true,
+    imagePath: "/images/cafes/sagar-gaire.jpg",
     heroGradient: "from-[#0EAF79] via-[#12B886] to-[#34D399]",
+    preBookOffer: "₹199/head Mess-Rescue Combo",
+    bankOffer: "Free Cold Coffee on 6+ Squad Lock-In",
+    couponLine: "8-Friend Party Pack fits ₹2,400 easily",
     badgeText: "Budget King · #1 IIIT Campus Hangout",
     deliveryMins: 26,
     slots: [
@@ -257,7 +291,11 @@ export const RESTAURANTS: Restaurant[] = [
     costPerPerson: 260,
     portionScore: 4.5,
     dineoutPartner: true,
+    imagePath: "/images/cafes/tea-factory.jpg",
     heroGradient: "from-[#0F172A] via-[#1E293B] to-[#FF5200]",
+    preBookOffer: "Flat 25% off on Hostel ID",
+    bankOffer: "30% OFF Mess-Skip Group Pizzas (Tue–Thu)",
+    couponLine: "Extra ₹200 off using SQUADLOCK99",
     badgeText: "Closest to Campus (2.1 km) · Rooftop Tables",
     deliveryMins: 19,
     slots: [
@@ -354,7 +392,11 @@ export const RESTAURANTS: Restaurant[] = [
     costPerPerson: 360,
     portionScore: 4.3,
     dineoutPartner: true,
+    imagePath: "/images/cafes/bake-n-shake.jpg",
     heroGradient: "from-[#7C3AED] via-[#C026D3] to-[#FF5200]",
+    preBookOffer: "Flat 15% off on pre-booking",
+    bankOffer: "Free Half-Kg Cake Add-on on 6+ Tables",
+    couponLine: "Get extra ₹400 off on ₹2500+ Treats",
     badgeText: "Celebration Spot · Birthday Tables",
     deliveryMins: 30,
     slots: [
@@ -439,7 +481,11 @@ export const RESTAURANTS: Restaurant[] = [
     costPerPerson: 590,
     portionScore: 4.7,
     dineoutPartner: true,
+    imagePath: "/images/cafes/urban-tadka.jpg",
     heroGradient: "from-[#EA580C] via-[#FF5200] to-[#0F172A]",
+    preBookOffer: "Flat ₹600 off via Squad Lock-In",
+    bankOffer: "₹594 Pooled -> ₹3,006 remaining at table",
+    couponLine: "Get extra ₹250 off using DINETREAT",
     badgeText: "₹3,600 Pilot Cafe Benchmark · Squad Escrow",
     deliveryMins: 35,
     slots: [

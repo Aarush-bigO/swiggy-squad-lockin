@@ -13,7 +13,9 @@ import {
   Monitor,
   Compass,
   Mic,
+  ArrowUpRight,
 } from "lucide-react";
+import SwiggyLogo from "./SwiggyLogo";
 import { AppTab, SwiggyMode } from "@/lib/types";
 import { IIIT_BHOPAL_CAMPUS } from "@/lib/iiit-bhopal-data";
 
@@ -31,30 +33,12 @@ interface TopNavProps {
   onOpenVoiceDock: () => void;
 }
 
-const NAV_TABS: Array<{ id: AppTab; label: string; badge?: string; icon: React.ReactNode }> = [
-  { id: "discover", label: "Explore", icon: <Compass className="w-4 h-4" /> },
-  {
-    id: "squad-lockin",
-    label: "Squad Lock-In",
-    badge: "HERO",
-    icon: <Users className="w-4 h-4" />,
-  },
-  {
-    id: "party-planner",
-    label: "Budget Planner",
-    icon: <Calculator className="w-4 h-4" />,
-  },
-  {
-    id: "mess-skip",
-    label: "Mess-Skip Deals",
-    badge: "LIVE",
-    icon: <Flame className="w-4 h-4" />,
-  },
-  {
-    id: "reviews",
-    label: "Portion Truth",
-    icon: <MessageSquareQuote className="w-4 h-4" />,
-  },
+const NAV_TABS: Array<{ id: AppTab; label: string; icon: React.ReactNode }> = [
+  { id: "discover", label: "Home", icon: <Compass className="w-4 h-4" /> },
+  { id: "squad-lockin", label: "Squad Lock-In", icon: <Users className="w-4 h-4" /> },
+  { id: "party-planner", label: "Party Planner", icon: <Calculator className="w-4 h-4" /> },
+  { id: "mess-skip", label: "Mess-Skip Deals", icon: <Flame className="w-4 h-4" /> },
+  { id: "reviews", label: "Portion Truth", icon: <MessageSquareQuote className="w-4 h-4" /> },
 ];
 
 export default function TopNav({
@@ -70,128 +54,144 @@ export default function TopNav({
   onToggleMobilePreview,
   onOpenVoiceDock,
 }: TopNavProps) {
+  const isHomeHero = activeTab === "discover" && !mobilePreview;
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Brand + Campus Selector */}
-        <div className="flex items-center gap-3 shrink-0">
+    <header
+      className={`sticky top-0 z-40 transition-colors ${
+        isHomeHero
+          ? "bg-[#FF5200] text-white border-b border-white/15"
+          : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"
+      }`}
+    >
+      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[74px] flex items-center justify-between gap-3">
+        {/* Left: Official Swiggy Logo + Campus */}
+        <div className="flex items-center gap-4 shrink-0">
           <button
             onClick={() => onSelectTab("discover")}
-            className="flex items-center gap-2.5 text-left group shrink-0"
+            className="flex items-center gap-2.5 text-left cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#FF5200] text-white flex items-center justify-center font-black text-lg shadow-sm group-hover:scale-105 transition-transform">
-              S
-            </div>
-            <div className="leading-tight">
-              <div className="flex items-center gap-1.5 whitespace-nowrap">
-                <span className="font-extrabold text-slate-900 tracking-tight text-base">
-                  Swiggy
-                </span>
-                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FFEDE3] text-[#FF5200]">
-                  Squad Lock-In
-                </span>
-              </div>
-              <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-500 whitespace-nowrap">
-                <MapPin className="w-3 h-3 text-[#FF5200] shrink-0" />
-                <span>{IIIT_BHOPAL_CAMPUS.name}</span>
-              </div>
-            </div>
+            <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="md" />
+          </button>
+
+          <button
+            onClick={() => onSelectTab("discover")}
+            className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 transition ${
+              isHomeHero
+                ? "text-white/95 border-white/60 hover:border-white"
+                : "text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200]"
+            }`}
+          >
+            <MapPin className={`w-3.5 h-3.5 ${isHomeHero ? "text-white" : "text-[#FF5200]"}`} />
+            <span className="max-w-[165px] truncate">{IIIT_BHOPAL_CAMPUS.name}</span>
           </button>
         </div>
 
-        {/* Center Navigation Pills */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl shrink-0">
+        {/* Center Navigation */}
+        <nav className="hidden lg:flex items-center gap-1">
           {NAV_TABS.map((t) => {
             const active = activeTab === t.id;
             return (
               <button
                 key={t.id}
                 onClick={() => onSelectTab(t.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  active
-                    ? "bg-white text-[#FF5200] shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-bold whitespace-nowrap transition cursor-pointer ${
+                  isHomeHero
+                    ? active
+                      ? "bg-white text-[#FF5200] shadow-xs"
+                      : "text-white/95 hover:bg-white/15"
+                    : active
+                    ? "bg-[#FFEDE3] text-[#FF5200]"
+                    : "text-[#02060C]/75 hover:text-[#FF5200] hover:bg-black/5"
                 }`}
               >
                 {t.icon}
                 <span>{t.label}</span>
-                {t.badge && (
-                  <span
-                    className={`hidden 2xl:inline-block text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
-                      t.badge === "LIVE"
-                        ? "bg-[#0EAF79]/15 text-[#0EAF79]"
-                        : "bg-[#FF5200]/10 text-[#FF5200]"
-                    }`}
-                  >
-                    {t.badge}
-                  </span>
-                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Controls */}
+        {/* Right Actions — compact so Cart NEVER clips */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onOpenVoiceDock}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FF5200] hover:bg-[#e54900] text-white text-xs font-bold shadow-xs transition cursor-pointer"
-            title="Open AI Voice Co-Pilot"
-          >
-            <Mic className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Voice AI</span>
-          </button>
-
-          <button
-            onClick={onToggleMode}
-            className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
-              mode === "live-mcp"
-                ? "border-[#0EAF79] bg-[#0EAF79]/10 text-[#0EAF79]"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              isHomeHero
+                ? "bg-white text-[#02060C] hover:bg-[#FFEDE3] shadow-xs"
+                : "bg-[#FF5200] text-white hover:bg-[#e64a00]"
             }`}
-            title="Toggle between Demo Simulator and Swiggy MCP Probe"
           >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                mode === "live-mcp" ? "bg-[#0EAF79] animate-pulse" : "bg-[#FF5200]"
-              }`}
-            />
-            <span>{mode === "live-mcp" ? "Live Swiggy MCP" : "Campus Demo"}</span>
+            <Mic className={`w-3.5 h-3.5 ${isHomeHero ? "text-[#FF5200]" : "text-white"}`} />
+            <span>Voice AI</span>
+            <ArrowUpRight className="w-3.5 h-3.5 hidden sm:inline" />
           </button>
 
           <button
             onClick={onOpenMcpDrawer}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
-            title="Open Live Swiggy MCP Tool Inspector"
+            title="Live Swiggy MCP JSON-RPC Inspector"
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              isHomeHero
+                ? "border-white/70 text-white hover:bg-white/15"
+                : "border-black/15 text-[#02060C]/80 hover:border-[#FF5200]"
+            }`}
           >
-            <Terminal className="w-3.5 h-3.5 text-[#0EAF79]" />
-            <span className="hidden sm:inline">MCP</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-slate-900 text-white text-[10px] font-bold">
+            <Terminal className={`w-3.5 h-3.5 ${isHomeHero ? "text-white" : "text-[#1BA672]"}`} />
+            <span className="hidden xl:inline">MCP</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                isHomeHero ? "bg-white text-[#FF5200]" : "bg-[#02060C] text-white"
+              }`}
+            >
               {mcpTraceCount}
             </span>
           </button>
 
           <button
-            onClick={onToggleMobilePreview}
-            className={`hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
-              mobilePreview
-                ? "border-[#FF5200] bg-[#FFEDE3] text-[#FF5200]"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            onClick={onToggleMode}
+            title="Switch Demo vs Live Swiggy MCP Mode"
+            className={`hidden 2xl:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              isHomeHero
+                ? "border-white/50 text-white hover:bg-white/15"
+                : "border-black/15 text-[#02060C]/75 hover:bg-black/5"
             }`}
-            title="Switch between Full Web View and Mobile Demo Frame (for Slide 4 screenshots)"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                mode === "live-mcp" ? "bg-[#1BA672] animate-pulse" : "bg-amber-300"
+              }`}
+            />
+            <span>{mode === "live-mcp" ? "Live MCP" : "Demo"}</span>
+          </button>
+
+          <button
+            onClick={onToggleMobilePreview}
+            title="Toggle Mobile Phone Preview Frame"
+            className={`hidden xl:flex items-center gap-1 px-2.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+              isHomeHero
+                ? mobilePreview
+                  ? "bg-white text-[#FF5200] border-white"
+                  : "border-white/60 text-white hover:bg-white/15"
+                : mobilePreview
+                ? "bg-[#FFEDE3] text-[#FF5200] border-[#FF5200]"
+                : "border-black/15 text-[#02060C]/75 hover:bg-black/5"
+            }`}
           >
             {mobilePreview ? <Monitor className="w-3.5 h-3.5" /> : <Smartphone className="w-3.5 h-3.5" />}
-            <span>{mobilePreview ? "Full View" : "Phone Frame"}</span>
           </button>
 
           <button
             onClick={onOpenCart}
-            className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              isHomeHero
+                ? "bg-[#02060C] text-white hover:bg-black/80"
+                : "border border-black/15 text-[#02060C] hover:border-[#FF5200]"
+            }`}
           >
-            <ShoppingBag className="w-4 h-4 text-[#FF5200]" />
-            <span className="hidden sm:inline">Cart</span>
+            <ShoppingBag className={`w-3.5 h-3.5 ${isHomeHero ? "text-[#1BA672]" : "text-[#FF5200]"}`} />
+            <span>Cart</span>
             {cartCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-[#FF5200] text-white text-[10px]">
+              <span className="px-1.5 rounded-full bg-[#1BA672] text-white text-[10px]">
                 {cartCount}
               </span>
             )}
@@ -199,18 +199,26 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Mobile / Tablet Bottom Sub-nav */}
-      <div className="lg:hidden border-t border-slate-100 overflow-x-auto px-3 py-1.5 flex items-center gap-1.5">
+      {/* Mobile / Tablet Sub-navigation */}
+      <div
+        className={`lg:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+          isHomeHero ? "bg-[#e84a00]" : "bg-slate-50 border-t border-black/5"
+        }`}
+      >
         {NAV_TABS.map((t) => {
           const active = activeTab === t.id;
           return (
             <button
               key={t.id}
               onClick={() => onSelectTab(t.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                active
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                isHomeHero
+                  ? active
+                    ? "bg-white text-[#FF5200]"
+                    : "bg-white/15 text-white"
+                  : active
                   ? "bg-[#FF5200] text-white"
-                  : "bg-slate-100 text-slate-700"
+                  : "bg-white text-[#02060C]/75 border border-black/10"
               }`}
             >
               {t.icon}
