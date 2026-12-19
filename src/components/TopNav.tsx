@@ -72,9 +72,9 @@ export default function TopNav({
 }: TopNavProps) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand + Campus Selector */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => onSelectTab("discover")}
             className="flex items-center gap-2.5 text-left group shrink-0"
@@ -83,7 +83,7 @@ export default function TopNav({
               S
             </div>
             <div className="leading-tight">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="font-extrabold text-slate-900 tracking-tight text-base">
                   Swiggy
                 </span>
@@ -91,23 +91,23 @@ export default function TopNav({
                   Squad Lock-In
                 </span>
               </div>
-              <div className="hidden sm:flex items-center gap-1 text-xs text-slate-500">
-                <MapPin className="w-3 h-3 text-[#FF5200]" />
-                <span className="truncate max-w-[190px]">{IIIT_BHOPAL_CAMPUS.name}</span>
+              <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-500 whitespace-nowrap">
+                <MapPin className="w-3 h-3 text-[#FF5200] shrink-0" />
+                <span>{IIIT_BHOPAL_CAMPUS.name}</span>
               </div>
             </div>
           </button>
         </div>
 
         {/* Center Navigation Pills */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl">
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl shrink-0">
           {NAV_TABS.map((t) => {
             const active = activeTab === t.id;
             return (
               <button
                 key={t.id}
                 onClick={() => onSelectTab(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? "bg-white text-[#FF5200] shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -117,7 +117,7 @@ export default function TopNav({
                 <span>{t.label}</span>
                 {t.badge && (
                   <span
-                    className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
+                    className={`hidden 2xl:inline-block text-[9px] px-1.5 py-0.2 rounded-full font-bold ${
                       t.badge === "LIVE"
                         ? "bg-[#0EAF79]/15 text-[#0EAF79]"
                         : "bg-[#FF5200]/10 text-[#FF5200]"
