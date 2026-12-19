@@ -269,8 +269,8 @@ export default function StorefrontView({
           </div>
 
           {/* Centered White Location Selector + Search Pill */}
-          <div className="max-w-[890px] mx-auto flex flex-col @sm:flex-row gap-3.5">
-            <div className="@sm:w-[330px] h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2 shadow-sm">
+          <div className="max-w-[890px] mx-auto flex flex-col @md:flex-row gap-3 @md:gap-3.5">
+            <div className="@md:w-[330px] h-[52px] @md:h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2 shadow-sm">
               <MapPin className="w-5 h-5 text-[#FF5200] shrink-0" />
               <select
                 id="hero-location-select"
@@ -292,7 +292,7 @@ export default function StorefrontView({
               <ChevronDown className="w-4 h-4 text-[#02060C]/60 shrink-0" />
             </div>
 
-            <div className="flex-1 h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2.5 shadow-sm">
+            <div className="flex-1 h-[52px] @md:h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2.5 shadow-sm">
               <input
                 id="hero-search-input"
                 name="heroSearch"
