@@ -54,12 +54,14 @@ const ZONE_TABS: Array<"All" | BhopalZone> = [
 
 function DineoutCard({
   rest,
+  fluid = false,
   onSelect,
   onOpenReviews,
   onStartSquad,
   onOpenMap,
 }: {
   rest: Restaurant;
+  fluid?: boolean;
   onSelect: () => void;
   onOpenReviews: () => void;
   onStartSquad: () => void;
@@ -68,7 +70,9 @@ function DineoutCard({
   return (
     <div
       onClick={onSelect}
-      className="w-[328px] min-w-[328px] bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform"
+      className={`${
+        fluid ? "w-full" : "w-[300px] min-w-[300px] sm:w-[328px] sm:min-w-[328px]"
+      } bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform`}
     >
       <div className="relative h-[192px] overflow-hidden">
         <Image
@@ -237,9 +241,9 @@ export default function StorefrontView({
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-white w-full min-w-0 overflow-x-clip">
       {/* 1. AUTHENTIC OFFICIAL SWIGGY #FF5200 HERO */}
-      <section className="relative bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 sm:px-6">
+      <section className="relative w-full bg-[#FF5200] overflow-hidden pt-5 pb-12 px-4 sm:px-6">
         {/* Official flanking food art from Swiggy CDN */}
         <div className="hidden lg:block pointer-events-none absolute -left-8 top-0 bottom-0 w-44 xl:w-56">
           <Image
@@ -420,9 +424,9 @@ export default function StorefrontView({
       </section>
 
       {/* MAIN CONSUMER FLOW */}
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-12 space-y-14">
+      <div className="max-w-[1140px] w-full mx-auto px-4 sm:px-6 py-12 space-y-14 min-w-0">
         {/* 2. "Aarush, what's on your mind?" Circular Dish Plates */}
-        <section className="space-y-5">
+        <section className="space-y-5 min-w-0">
           <div className="flex items-center justify-between">
             <h2 className="text-[24px] font-bold tracking-[-0.6px] text-[#02060C]/92">
               Aarush, what&apos;s on your mind?
@@ -455,7 +459,7 @@ export default function StorefrontView({
 
           <div
             ref={foodRailRef}
-            className="grid grid-rows-2 grid-flow-col gap-x-8 gap-y-6 overflow-x-auto no-scrollbar pb-2"
+            className="w-full max-w-full grid grid-rows-2 grid-flow-col gap-x-8 gap-y-6 overflow-x-auto no-scrollbar pb-2"
           >
             {FOOD_MIND_ITEMS.map((dish) => {
               const selected = activeFoodFilter === dish.query;
@@ -529,7 +533,7 @@ export default function StorefrontView({
             </div>
           </div>
 
-          <div ref={round1Ref} className="flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round1Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
             {round1TopDineout.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -573,7 +577,7 @@ export default function StorefrontView({
             </div>
           </div>
 
-          <div ref={round2Ref} className="flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round2Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
             {round2MessSkipCafes.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -616,7 +620,7 @@ export default function StorefrontView({
             </div>
           </div>
 
-          <div ref={round3Ref} className="flex gap-5 overflow-x-auto no-scrollbar pb-3">
+          <div ref={round3Ref} className="w-full max-w-full min-w-0 flex gap-5 overflow-x-auto no-scrollbar pb-3">
             {round3BudgetAndLate.map((rest) => (
               <DineoutCard
                 key={rest.id}
@@ -711,11 +715,12 @@ export default function StorefrontView({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredDirectory.map((rest) => (
-                <div key={rest.id} className="w-full max-w-[355px] flex flex-col">
+                <div key={rest.id} className="w-full flex flex-col min-w-0">
                   <DineoutCard
                     rest={rest}
+                    fluid
                     onSelect={() => setModalRest(rest)}
                     onOpenReviews={() => onOpenReviewsForRestaurant(rest.id)}
                     onStartSquad={() => onStartSquadForRestaurant(rest)}

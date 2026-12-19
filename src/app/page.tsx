@@ -328,7 +328,7 @@ export default function HomePage() {
   const totalCartItems = cart.reduce((s, c) => s + c.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-white">
       <TopNav
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -358,7 +358,7 @@ export default function HomePage() {
       )}
 
       <main
-        className={`flex-1 w-full transition-all ${
+        className={`flex-1 w-full min-w-0 overflow-x-clip transition-all ${
           mobilePreview
             ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-white overflow-y-auto max-h-[820px]"
             : ""

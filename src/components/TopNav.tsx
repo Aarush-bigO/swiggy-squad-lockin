@@ -61,37 +61,37 @@ export default function TopNav({
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors ${
+      className={`sticky top-0 z-40 w-full overflow-x-clip transition-colors ${
         isHomeHero
           ? "bg-[#FF5200] text-white"
           : "bg-white text-[#02060C]/92 shadow-[0_15px_40px_-20px_rgba(40,44,63,0.15)] border-b border-black/5"
       }`}
     >
-      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[78px] flex items-center justify-between gap-2">
-        {/* Left: Official Swiggy Vector Logo + Compact Bhopal Pin (shown on sub-tabs) */}
-        <div className="flex items-center gap-3 shrink-0">
+      <div className="max-w-[1260px] mx-auto px-3 sm:px-6 h-[74px] flex items-center justify-between gap-2 min-w-0">
+        {/* Left: Official Swiggy Vector Logo + Compact Bhopal Pin (sub-tabs) */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={() => onSelectTab("discover")}
             className="flex items-center cursor-pointer shrink-0"
             aria-label="Swiggy Home"
           >
-            <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="md" />
+            <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="sm" />
           </button>
 
           {!isHomeHero && (
             <button
               onClick={onOpenMap}
               title="Open Bhopal Google Maps Explorer"
-              className="hidden md:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200] transition"
+              className="hidden xl:flex items-center gap-1.5 text-xs font-semibold cursor-pointer pb-0.5 border-b-2 text-[#02060C]/80 border-[#02060C]/80 hover:text-[#FF5200] hover:border-[#FF5200] transition"
             >
               <MapPin className="w-3.5 h-3.5 shrink-0 text-[#FF5200]" />
-              <span className="max-w-[140px] truncate">{activeAnchor.label}</span>
+              <span className="max-w-[130px] truncate">{activeAnchor.label}</span>
             </button>
           )}
         </div>
 
-        {/* Center Navigation */}
-        <nav className="hidden lg:flex items-center gap-1">
+        {/* Center Navigation (shows at xl >= 1280px; sub-strip cleanly handles < 1280px split screens!) */}
+        <nav className="hidden xl:flex items-center gap-1 min-w-0">
           {NAV_TABS.map((t) => {
             const active = activeTab === t.id;
             return (
@@ -116,10 +116,10 @@ export default function TopNav({
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={onOpenVoiceDock}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
               isHomeHero
                 ? "bg-white text-[#02060C] hover:bg-[#FFEDE3] shadow-xs"
                 : "bg-[#FF5200] text-white hover:bg-[#e64a00]"
@@ -140,7 +140,7 @@ export default function TopNav({
             }`}
           >
             <Terminal className={`w-3.5 h-3.5 ${isHomeHero ? "text-white" : "text-[#1BA672]"}`} />
-            <span className="hidden xl:inline">MCP</span>
+            <span className="hidden 2xl:inline">MCP</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                 isHomeHero ? "bg-white text-[#FF5200]" : "bg-[#02060C] text-white"
@@ -185,7 +185,7 @@ export default function TopNav({
 
           <button
             onClick={onOpenCart}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
               isHomeHero
                 ? "bg-[#02060C] text-white hover:bg-black/80"
                 : "border border-black/15 text-[#02060C] hover:border-[#FF5200]"
@@ -202,9 +202,9 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Mobile / Tablet Nav */}
+      {/* Split-screen / Tablet / Mobile Sub-navigation */}
       <div
-        className={`lg:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+        className={`xl:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
           isHomeHero ? "bg-[#e84a00]" : "bg-slate-50 border-t border-black/5"
         }`}
       >
