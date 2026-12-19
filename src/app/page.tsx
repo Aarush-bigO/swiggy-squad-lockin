@@ -7,7 +7,7 @@ import SquadLockInView from "@/components/SquadLockInView";
 import PartyPlannerView from "@/components/PartyPlannerView";
 import MessSkipView from "@/components/MessSkipView";
 import ReviewsView from "@/components/ReviewsView";
-import VoiceCopilotDock from "@/components/VoiceCopilotDock";
+import VoiceCopilotDock, { pickBestNaturalVoice } from "@/components/VoiceCopilotDock";
 import McpInspectorDrawer from "@/components/McpInspectorDrawer";
 import CartDrawer from "@/components/CartDrawer";
 import BhopalMapModal from "@/components/BhopalMapModal";
@@ -19,7 +19,7 @@ import {
   enrichRestaurantsWithDistance,
 } from "@/lib/bhopal-helpers";
 import { createMcpTrace } from "@/lib/swiggy-mcp";
-import { routeVoiceCommand } from "@/lib/voice-router";
+import { routeVoiceCommand, toNaturalSpeechText } from "@/lib/voice-router";
 import {
   AppTab,
   BhopalAnchor,
@@ -61,6 +61,9 @@ export default function HomePage() {
   const [mcpOpen, setMcpOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [workflowStep, setWorkflowStep] = useState("Ready · Voice MCP Agent");
+  const [selectedVoiceName, setSelectedVoiceName] = useState("");
+  const [speaking, setSpeaking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const [traces, setTraces] = useState<McpToolTrace[]>([
@@ -266,7 +269,67 @@ export default function HomePage() {
     showToast("Verified student review saved to backend!");
   };
 
-  const handleVoiceCommand = (transcript: string) => {
+  const speakNaturally = useCallback(
+    async (rawSpeech: string) => {
+      if (!ttsEnabled || typeof window === "undefined") return;
+      const cleanSpeech = toNaturalSpeechText(rawSpeech);
+      setSpeaking(true);
+
+      // 1. Check optional studio Neural TTS endpoint (/api/tts -> OpenAI / Cartesia if configured)
+      try {
+        const ttsRes = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanSpeech }),
+        });
+        const contentType = ttsRes.headers.get("content-type") || "";
+        if (ttsRes.ok && contentType.includes("audio/")) {
+          const blob = await ttsRes.blob();
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.onended = () => {
+            setSpeaking(false);
+            URL.revokeObjectURL(url);
+          };
+          audio.onerror = () => setSpeaking(false);
+          await audio.play();
+          return;
+        }
+      } catch {
+        // Fallback to tuned Web Speech natural voice
+      }
+
+      // 2. Tuned Web Speech Neural Voice selection (avoids robotic compact system voices)
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanSpeech);
+          const chosen = pickBestNaturalVoice(
+            window.speechSynthesis.getVoices(),
+            selectedVoiceName
+          );
+          if (chosen) {
+            utter.voice = chosen;
+            utter.lang = chosen.lang || "en-IN";
+          } else {
+            utter.lang = "en-IN";
+          }
+          utter.rate = 0.98;
+          utter.pitch = 1.02;
+          utter.onend = () => setSpeaking(false);
+          utter.onerror = () => setSpeaking(false);
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch {
+          // Ignore headless TTS errors
+        }
+      }
+      setSpeaking(false);
+    },
+    [ttsEnabled, selectedVoiceName]
+  );
+
+  const handleVoiceCommand = async (transcript: string) => {
     const userMsg: VoiceMessage = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -274,8 +337,25 @@ export default function HomePage() {
       timestamp: "Now",
     };
 
-    const intent = routeVoiceCommand(transcript, restaurants);
+    setVoiceMessages((prev) => [...prev, userMsg]);
+    setVoiceOpen(true);
 
+    let intent = routeVoiceCommand(transcript, restaurants, activeAnchor.label);
+    try {
+      const apiRes = await fetch("/api/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transcript, activeArea: activeAnchor.label }),
+      });
+      if (apiRes.ok) {
+        const data = await apiRes.json();
+        if (data?.intent) intent = data.intent;
+      }
+    } catch {
+      // Keep local intent if offline
+    }
+
+    setWorkflowStep(intent.workflowStep || "MCP Dispatched");
     if (intent.switchTab) setActiveTab(intent.switchTab);
     if (intent.partyParams) {
       setPartyParams((p) => ({
@@ -309,20 +389,8 @@ export default function HomePage() {
       toolCalled: intent.toolName,
     };
 
-    setVoiceMessages((prev) => [...prev, userMsg, botMsg]);
-    setVoiceOpen(true);
-
-    if (ttsEnabled && typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(intent.replyText);
-        utter.lang = "en-IN";
-        utter.rate = 1.04;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // Ignore TTS playback errors
-      }
-    }
+    setVoiceMessages((prev) => [...prev, botMsg]);
+    await speakNaturally(intent.spokenText || intent.replyText);
   };
 
   const totalCartItems = cart.reduce((s, c) => s + c.quantity, 0);
@@ -458,7 +526,7 @@ export default function HomePage() {
           <div className="md:col-span-2 space-y-2.5">
             <SwiggyLogo variant="orange" size="md" />
             <p className="text-xs text-[#02060C]/60 max-w-xs leading-relaxed">
-              © 2026 Swiggy Limited · Squad Lock-In Prototype ({restaurants.length} Real Bhopal Outlets · Google Maps GPS + Swiggy MCP Backend).
+              © 2026 Squad Lock-In · Smart Group Dining Prototype ({restaurants.length} Bhopal Outlets · Google Maps GPS + Swiggy MCP Architecture).
             </p>
           </div>
 
@@ -519,6 +587,10 @@ export default function HomePage() {
         onSubmitCommand={handleVoiceCommand}
         ttsEnabled={ttsEnabled}
         onToggleTts={() => setTtsEnabled(!ttsEnabled)}
+        workflowStep={workflowStep}
+        selectedVoiceName={selectedVoiceName}
+        onSelectVoiceName={setSelectedVoiceName}
+        speaking={speaking}
       />
 
       <McpInspectorDrawer

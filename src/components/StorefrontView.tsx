@@ -267,7 +267,7 @@ export default function StorefrontView({
         <div className="max-w-[1040px] mx-auto relative z-10 space-y-7">
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <h1 className="text-3xl sm:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-[1.12]">
-              Order food, lock squad tables &amp; discover best restaurants in Bhopal. Swiggy it!
+              Lock squad tables, split treats &amp; discover Bhopal&apos;s best spots!
             </h1>
             <p className="text-sm sm:text-base text-white/90 font-medium">
               {restaurants.length} Verified Bhopal Restaurants · Live Google Maps Pins · ₹99 UPI Squad Lock-In
@@ -743,19 +743,19 @@ export default function StorefrontView({
           )}
         </section>
 
-        {/* 5. DARK CHARCOAL VOICE AI & MCP BANNER */}
-        <section className="rounded-3xl bg-[#181A20] text-white p-7 sm:p-10 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
+        {/* 5. WARM STUDIO VOICE AI & MCP BANNER (No harsh black slab) */}
+        <section className="rounded-3xl bg-gradient-to-br from-[#FFEDE3] via-[#FFF6F1] to-white border border-[#FF5200]/20 text-[#02060C] p-7 sm:p-10 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 shadow-sm">
           <div className="space-y-3 max-w-xl relative z-10">
             <div className="inline-flex items-center gap-2 text-[#FF5200] font-extrabold text-sm">
               <Sparkles className="w-4 h-4" />
-              <span>Swiggy Voice MCP Concierge</span>
+              <span>Voice AI + Swiggy MCP Agent (VideoSDK Architecture)</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-[#02060C]">
               Speak your mood, Bhopal area &amp; squad budget!
             </h2>
-            <p className="text-sm text-white/70">
-              Connected to <code className="text-[#FFEDE3]">mcp.swiggy.com/food</code> &amp;{" "}
-              <code className="text-[#FFEDE3]">mcp.swiggy.com/dineout</code> across all {restaurants.length} Bhopal outlets.
+            <p className="text-sm text-[#02060C]/70">
+              Multi-turn conversational voice agent connected to <code className="px-1.5 py-0.5 rounded bg-white border border-black/10 text-[#FF5200] font-semibold">mcp.swiggy.com/food</code> &amp;{" "}
+              <code className="px-1.5 py-0.5 rounded bg-white border border-black/10 text-[#FF5200] font-semibold">mcp.swiggy.com/dineout</code> across all {restaurants.length} Bhopal outlets.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {[
@@ -766,7 +766,7 @@ export default function StorefrontView({
                 <button
                   key={cmd}
                   onClick={() => onSubmitVoiceQuery(cmd)}
-                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#FF5200] text-xs font-bold text-white transition cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FF5200] text-xs font-bold text-[#02060C] hover:text-white border border-black/10 shadow-2xs transition cursor-pointer"
                 >
                   &ldquo;{cmd}&rdquo;
                 </button>
@@ -774,9 +774,9 @@ export default function StorefrontView({
             </div>
           </div>
 
-          <div className="w-full max-w-[260px] rounded-[28px] bg-white text-[#02060C] p-5 border-4 border-slate-700 shadow-2xl space-y-3 shrink-0 text-center">
+          <div className="w-full max-w-[260px] rounded-[28px] bg-white text-[#02060C] p-5 border-2 border-[#FF5200]/25 shadow-lg space-y-3 shrink-0 text-center">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-[#FF5200]">HEY SWIGGY</span>
+              <span className="text-xs font-extrabold text-[#FF5200]">SQUAD VOICE AI</span>
               <span className="w-2.5 h-2.5 rounded-full bg-[#1BA672] animate-pulse" />
             </div>
             <button

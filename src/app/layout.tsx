@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Swiggy · Squad Lock-In, Dineout & Voice MCP Concierge",
+  title: "Squad Lock-In · Smart Group Dining, Budget Treats & Voice MCP",
   description:
-    "Order food, lock squad tables with ₹99 UPI tokens, view verified campus portion reviews, unlock mess-skip deals, and plan treats via Swiggy Voice MCP.",
+    "Lock group tables with ₹99 UPI tokens, view verified campus portion reviews, unlock mess-skip deals, and plan treats via Voice MCP AI across Bhopal.",
 };
 
 export default function RootLayout({

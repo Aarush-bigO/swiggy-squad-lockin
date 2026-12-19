@@ -73,7 +73,7 @@ export default function TopNav({
           <button
             onClick={() => onSelectTab("discover")}
             className="flex items-center cursor-pointer shrink-0"
-            aria-label="Swiggy Home"
+            aria-label="Squad Lock-In Home"
           >
             <SwiggyLogo variant={isHomeHero ? "white" : "orange"} size="sm" />
           </button>
@@ -185,13 +185,13 @@ export default function TopNav({
 
           <button
             onClick={onOpenCart}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
               isHomeHero
-                ? "bg-[#02060C] text-white hover:bg-black/80"
-                : "border border-black/15 text-[#02060C] hover:border-[#FF5200]"
+                ? "bg-white text-[#FF5200] hover:bg-[#FFEDE3] shadow-xs"
+                : "border border-black/15 bg-white text-[#02060C] hover:border-[#FF5200]"
             }`}
           >
-            <ShoppingBag className={`w-3.5 h-3.5 ${isHomeHero ? "text-[#1BA672]" : "text-[#FF5200]"}`} />
+            <ShoppingBag className={`w-3.5 h-3.5 ${isHomeHero ? "text-[#FF5200]" : "text-[#FF5200]"}`} />
             <span>Cart</span>
             {cartCount > 0 && (
               <span className="px-1.5 rounded-full bg-[#1BA672] text-white text-[10px]">
