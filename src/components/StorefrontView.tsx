@@ -343,7 +343,7 @@ export default function StorefrontView({
               </div>
               <div className="absolute right-2.5 bottom-2.5 w-24 h-24 @md:w-28 @md:h-28 rounded-full overflow-hidden border-4 border-[#FFEDE3] shadow-md pointer-events-none">
                 <Image
-                  src="/images/food/thali.jpg"
+                  src="/images/food/squad-table.jpg"
                   alt="Squad Dineout"
                   fill
                   sizes="112px"
