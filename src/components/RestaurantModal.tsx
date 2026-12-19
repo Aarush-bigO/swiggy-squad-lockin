@@ -24,13 +24,31 @@ export default function RestaurantModal({
   const [tab, setTab] = useState<"menu" | "reviews">("menu");
   const [selectedSlot, setSelectedSlot] = useState<string>("");
 
+  React.useEffect(() => {
+    if (!restaurant) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [restaurant, onClose]);
+
   if (!restaurant) return null;
 
   const activeSlot = selectedSlot || restaurant.slots[1]?.time || restaurant.slots[0]?.time;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-black/10">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={restaurant.name}
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl border border-black/10 animate-apple-in"
+      >
         {/* Top Photo Banner */}
         <div className="relative h-48 shrink-0">
           <Image

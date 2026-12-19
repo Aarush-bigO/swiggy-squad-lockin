@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { X, ShoppingBag, Trash2, Users, CheckCircle2 } from "lucide-react";
 import { CartItem } from "@/lib/types";
 
@@ -25,6 +25,15 @@ export default function CartDrawer({
   onPlaceFoodMcpOrder,
   orderPlaced,
 }: CartDrawerProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce((s, x) => s + x.item.price * x.quantity, 0);
@@ -32,63 +41,81 @@ export default function CartDrawer({
   const total = subtotal + gst;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end">
-      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#FF5200]" />
-            <h2 className="font-extrabold text-slate-900">Swiggy Squad Cart</h2>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Squad Cart"
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex justify-end"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-black/8 animate-apple-in"
+      >
+        <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FFEDE3] text-[#FF5200] flex items-center justify-center">
+              <ShoppingBag className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <h2 className="font-extrabold text-sm text-[#02060C]">Squad Cart</h2>
+              <p className="text-[11px] text-[#02060C]/55">
+                Order directly or convert to ₹99 Squad Lock-In
+              </p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer"
+            aria-label="Close Cart"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-[#FFEDE3] text-[#02060C] flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAFAFA]">
           {orderPlaced ? (
-            <div className="rounded-2xl bg-[#0EAF79]/10 border border-[#0EAF79]/30 p-6 text-center space-y-2 mt-6">
-              <CheckCircle2 className="w-10 h-10 text-[#0EAF79] mx-auto" />
-              <div className="text-base font-extrabold text-slate-900">
+            <div className="rounded-3xl bg-white border border-[#1BA672]/25 p-6 text-center space-y-2.5 mt-6 shadow-xs">
+              <CheckCircle2 className="w-11 h-11 text-[#1BA672] mx-auto" />
+              <div className="text-base font-extrabold text-[#02060C]">
                 Order Staged via Swiggy Food MCP!
               </div>
-              <p className="text-xs text-slate-600">
-                Delivery to IIIT Bhopal Hostel Block B · Logged in MCP Inspector.
+              <p className="text-xs text-[#02060C]/65">
+                Synced to your selected Bhopal address &amp; logged in Live Swiggy Connections.
               </p>
             </div>
           ) : items.length === 0 ? (
-            <div className="text-center py-14 space-y-2">
-              <div className="text-sm font-bold text-slate-700">Your cart is empty</div>
-              <p className="text-xs text-slate-500">
-                Add items from Explore or say &ldquo;Add 2 Paneer Tikka to cart&rdquo; in Voice AI.
+            <div className="text-center py-16 space-y-2">
+              <div className="text-sm font-extrabold text-[#02060C]">Your cart is empty</div>
+              <p className="text-xs text-[#02060C]/55 max-w-xs mx-auto">
+                Add items from any Bhopal restaurant or say &ldquo;Add 2 Paneer Tikka to cart&rdquo; in Voice AI.
               </p>
             </div>
           ) : (
             items.map((c) => (
               <div
                 key={c.item.id}
-                className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2"
+                className="p-3.5 rounded-2xl bg-white border border-black/8 flex items-center justify-between gap-2 shadow-2xs"
               >
-                <div>
-                  <div className="text-[10px] font-bold text-[#FF5200]">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-extrabold text-[#FF5200]">
                     {c.restaurantName}
                   </div>
-                  <div className="text-xs font-bold text-slate-900">
+                  <div className="text-xs font-extrabold text-[#02060C] truncate">
                     {c.quantity}× {c.item.name}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-[11px] text-[#02060C]/55">
                     ₹{c.item.price} each · Serves {c.item.serves * c.quantity}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold text-slate-900">
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-extrabold text-[#02060C]">
                     ₹{c.item.price * c.quantity}
                   </span>
                   <button
                     onClick={() => onRemoveItem(c.item.id)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
+                    aria-label={`Remove ${c.item.name}`}
+                    className="p-1.5 rounded-lg text-[#02060C]/45 hover:text-rose-600 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -99,40 +126,40 @@ export default function CartDrawer({
         </div>
 
         {items.length > 0 && !orderPlaced && (
-          <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+          <div className="p-4 border-t border-black/8 bg-white space-y-3">
             <div className="space-y-1 text-xs">
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-[#02060C]/65">
                 <span>Item Total</span>
-                <span>₹{subtotal}</span>
+                <span className="font-semibold">₹{subtotal}</span>
               </div>
-              <div className="flex justify-between text-slate-600">
-                <span>GST & Packaging (5%)</span>
-                <span>₹{gst}</span>
+              <div className="flex justify-between text-[#02060C]/65">
+                <span>GST &amp; Packaging (5%)</span>
+                <span className="font-semibold">₹{gst}</span>
               </div>
-              <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+              <div className="flex justify-between text-sm font-extrabold text-[#02060C] pt-1.5 border-t border-black/8">
                 <span>To Pay</span>
-                <span>₹{total}</span>
+                <span className="text-[#FF5200]">₹{total}</span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={onSendToSquadLockIn}
-                className="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#FFEDE3] hover:bg-[#ffe1d1] text-[#FF5200] text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Squad Lock-In</span>
               </button>
               <button
                 onClick={onPlaceFoodMcpOrder}
-                className="py-2.5 px-3 rounded-xl bg-[#FF5200] hover:bg-[#e54900] text-white text-xs font-bold cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#FF5200] hover:bg-[#e54900] text-white text-xs font-extrabold cursor-pointer active:scale-[0.98]"
               >
                 Place via MCP
               </button>
             </div>
             <button
               onClick={onClearCart}
-              className="w-full text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="w-full text-[11px] font-bold text-[#02060C]/50 hover:text-[#02060C] cursor-pointer"
             >
               Clear Cart
             </button>

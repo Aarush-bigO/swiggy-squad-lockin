@@ -142,14 +142,14 @@ export default function SquadLockInView({
     const nextMembers = squad.members.map((m, i) =>
       i === idx
         ? {
-            ...m,
-            status: "locked" as const,
-            lockedAmount: squad.tokenPerPerson,
-            lockedAt: new Date().toLocaleTimeString("en-IN", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          }
+          ...m,
+          status: "locked" as const,
+          lockedAmount: squad.tokenPerPerson,
+          lockedAt: new Date().toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        }
         : m
     );
     const allLocked =
@@ -223,13 +223,13 @@ export default function SquadLockInView({
     const nextMembers = squad.members.map((m, i) =>
       i === dropIdx
         ? {
-            ...m,
-            name: "Waitlist: Siddharth R.",
-            upiHandle: "sid.bpl@okaxis",
-            status: "replaced" as const,
-            lockedAmount: squad.tokenPerPerson,
-            lockedAt: "Replaced in 18s",
-          }
+          ...m,
+          name: "Waitlist: Siddharth R.",
+          upiHandle: "sid.bpl@okaxis",
+          status: "replaced" as const,
+          lockedAmount: squad.tokenPerPerson,
+          lockedAt: "Replaced in 18s",
+        }
         : m
     );
     onUpdateSquad({ ...squad, members: nextMembers });
@@ -336,11 +336,10 @@ export default function SquadLockInView({
               <button
                 key={r.id}
                 onClick={() => handleRestaurantChange(r.id)}
-                className={`w-[210px] min-w-[210px] rounded-2xl overflow-hidden bg-white text-left transition cursor-pointer border-2 ${
-                  active
-                    ? "border-[#FF5200] shadow-md -translate-y-0.5"
-                    : "border-black/8 hover:border-[#FF5200]/50"
-                }`}
+                className={`w-[210px] min-w-[210px] rounded-2xl overflow-hidden bg-white text-left transition cursor-pointer border-2 ${active
+                  ? "border-[#FF5200] shadow-md -translate-y-0.5"
+                  : "border-black/8 hover:border-[#FF5200]/50"
+                  }`}
               >
                 <div className="relative h-24 w-full">
                   <Image
@@ -387,18 +386,17 @@ export default function SquadLockInView({
               <label className="text-xs font-bold text-[#02060C]/65">
                 Available Dineout Slots at {selectedRestaurant.name}
               </label>
-              <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {selectedRestaurant.slots.map((s) => {
                   const active = squad.slotTime === s.time;
                   return (
                     <button
                       key={s.time}
                       onClick={() => onUpdateSquad({ ...squad, slotTime: s.time })}
-                      className={`p-3 rounded-2xl border text-left transition cursor-pointer ${
-                        active
-                          ? "border-[#FF5200] bg-[#FFEDE3]/70 shadow-2xs"
-                          : "border-black/10 hover:border-[#FF5200]/40 bg-white"
-                      }`}
+                      className={`p-3 rounded-2xl border text-left transition cursor-pointer ${active
+                        ? "border-[#FF5200] bg-[#FFEDE3]/70 shadow-2xs"
+                        : "border-black/10 hover:border-[#FF5200]/40 bg-white"
+                        }`}
                     >
                       <div className="text-xs font-extrabold text-[#02060C]">{s.time}</div>
                       <div className="text-[11px] font-bold text-[#1BA672]">
@@ -421,11 +419,10 @@ export default function SquadLockInView({
                     <button
                       key={n}
                       onClick={() => handleSeatCountChange(n)}
-                      className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                        squad.targetSeats === n
-                          ? "bg-[#02060C] text-white border-[#02060C]"
-                          : "bg-slate-50 text-[#02060C]/75 border-black/10"
-                      }`}
+                      className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${squad.targetSeats === n
+                        ? "bg-[#02060C] text-white border-[#02060C]"
+                        : "bg-slate-50 text-[#02060C]/75 border-black/10"
+                        }`}
                     >
                       {n}
                     </button>
@@ -442,11 +439,10 @@ export default function SquadLockInView({
                     <button
                       key={amt}
                       onClick={() => handleTokenChange(amt)}
-                      className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                        squad.tokenPerPerson === amt
-                          ? "bg-[#FF5200] text-white border-[#FF5200]"
-                          : "bg-slate-50 text-[#02060C]/75 border-black/10"
-                      }`}
+                      className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${squad.tokenPerPerson === amt
+                        ? "bg-[#FF5200] text-white border-[#FF5200]"
+                        : "bg-slate-50 text-[#02060C]/75 border-black/10"
+                        }`}
                     >
                       ₹{amt}
                     </button>
@@ -465,6 +461,8 @@ export default function SquadLockInView({
                 </span>
               </div>
               <input
+                id="squad-estimated-bill"
+                name="estimatedBill"
                 aria-label="Estimated Table Bill"
                 type="range"
                 min={1200}
@@ -487,7 +485,7 @@ export default function SquadLockInView({
               <div className="text-xs font-bold text-[#02060C]/65">
                 Popular Group Combos Here
               </div>
-              <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {selectedRestaurant.menu.slice(0, 2).map((m, i) => (
                   <div
                     key={m.id}
@@ -601,9 +599,8 @@ export default function SquadLockInView({
             <div className="space-y-1.5">
               <div className="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 rounded-full ${
-                    isReadyToConfirm ? "bg-[#1BA672]" : "bg-[#FF5200]"
-                  }`}
+                  className={`h-full transition-all duration-500 rounded-full ${isReadyToConfirm ? "bg-[#1BA672]" : "bg-[#FF5200]"
+                    }`}
                   style={{ width: `${lockProgressPct}%` }}
                 />
               </div>
@@ -616,25 +613,23 @@ export default function SquadLockInView({
             </div>
 
             {/* Member Avatar Cards */}
-            <div className="grid grid-cols-1 @md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 @sm:grid-cols-2 gap-3">
               {squad.members.map((m, idx) => {
                 const isLocked = m.status === "locked" || m.status === "replaced";
                 return (
                   <div
                     key={m.id}
-                    className={`flex items-center justify-between p-3 rounded-2xl border transition ${
-                      isLocked
-                        ? "border-[#1BA672]/35 bg-[#E6F7F0]/45"
-                        : "border-dashed border-black/15 bg-[#FAFAFA]"
-                    }`}
+                    className={`flex items-center justify-between p-3 rounded-2xl border transition ${isLocked
+                      ? "border-[#1BA672]/35 bg-[#E6F7F0]/45"
+                      : "border-dashed border-black/15 bg-[#FAFAFA]"
+                      }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
-                          isLocked
-                            ? AVATAR_COLORS[idx % AVATAR_COLORS.length]
-                            : "bg-slate-200 text-slate-600"
-                        }`}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${isLocked
+                          ? AVATAR_COLORS[idx % AVATAR_COLORS.length]
+                          : "bg-slate-200 text-slate-600"
+                          }`}
                       >
                         {getInitials(m.name)}
                       </div>
@@ -746,11 +741,10 @@ export default function SquadLockInView({
               <button
                 onClick={handleSettleBill}
                 disabled={!isReadyToConfirm || squad.billSettled}
-                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold transition ${
-                  !isReadyToConfirm || squad.billSettled
-                    ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                    : "bg-[#24963F] hover:bg-[#1e7d34] text-white shadow cursor-pointer"
-                }`}
+                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold transition ${!isReadyToConfirm || squad.billSettled
+                  ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  : "bg-[#24963F] hover:bg-[#1e7d34] text-white shadow cursor-pointer"
+                  }`}
               >
                 <IndianRupee className="w-4 h-4" />
                 <span>

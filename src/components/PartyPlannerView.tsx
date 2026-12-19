@@ -182,6 +182,8 @@ export default function PartyPlannerView({
             <span className="text-lg font-black text-[#02060C]">{headcount} people</span>
           </div>
           <input
+            id="party-headcount-slider"
+            name="partyHeadcount"
             aria-label="Friends Headcount"
             type="range"
             min={2}
@@ -212,6 +214,8 @@ export default function PartyPlannerView({
             </span>
           </div>
           <input
+            id="party-budget-slider"
+            name="partyBudget"
             aria-label="Total Party Budget"
             type="range"
             min={600}

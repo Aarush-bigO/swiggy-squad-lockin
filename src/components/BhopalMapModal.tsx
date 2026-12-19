@@ -28,6 +28,18 @@ export default function BhopalMapModal({
 }: BhopalMapModalProps) {
   const [pickedId, setPickedId] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPickedId(null);
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const targetId = pickedId || initialRestaurant?.id || restaurants[0]?.id;
@@ -40,8 +52,17 @@ export default function BhopalMapModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-white rounded-3xl max-w-5xl w-full h-[86vh] overflow-hidden flex flex-col shadow-2xl border border-black/10">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bhopal Live Google Maps"
+      onClick={handleClose}
+      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl max-w-5xl w-full h-[86vh] overflow-hidden flex flex-col shadow-2xl border border-black/10 animate-apple-in"
+      >
         {/* Top Bar */}
         <div className="px-5 py-4 border-b border-black/10 flex items-center justify-between gap-3">
           <div>

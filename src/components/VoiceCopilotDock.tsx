@@ -205,6 +205,8 @@ export default function VoiceCopilotDock({
         <span className="font-bold text-[#FF5200] truncate">{workflowStep}</span>
         {availableVoices.length > 0 && (
           <select
+            id="voice-neural-select"
+            name="voiceNeuralSelect"
             aria-label="Select Natural Voice"
             value={selectedVoiceName}
             onChange={(e) => onSelectVoiceName(e.target.value)}
@@ -283,6 +285,8 @@ export default function VoiceCopilotDock({
         </button>
 
         <input
+          id="voice-command-input"
+          name="voiceCommand"
           aria-label="Type or speak command"
           value={input}
           onChange={(e) => setInput(e.target.value)}

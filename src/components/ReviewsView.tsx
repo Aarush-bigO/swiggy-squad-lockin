@@ -143,11 +143,10 @@ export default function ReviewsView({
             <button
               key={r.id}
               onClick={() => onSelectRestaurant(r.id)}
-              className={`min-w-[190px] rounded-2xl p-2 border-2 flex items-center gap-2.5 text-left transition cursor-pointer bg-white ${
-                active
-                  ? "border-[#FF5200] bg-[#FFEDE3]/40 shadow-xs"
-                  : "border-black/8 hover:border-[#FF5200]/50"
-              }`}
+              className={`min-w-[190px] rounded-2xl p-2 border-2 flex items-center gap-2.5 text-left transition cursor-pointer bg-white ${active
+                ? "border-[#FF5200] bg-[#FFEDE3]/40 shadow-xs"
+                : "border-black/8 hover:border-[#FF5200]/50"
+                }`}
             >
               <div className="relative w-11 h-11 rounded-xl overflow-hidden shrink-0">
                 <Image src={r.imagePath} alt={r.name} fill sizes="44px" className="object-cover" />
@@ -174,6 +173,8 @@ export default function ReviewsView({
           </h3>
           <div className="grid grid-cols-1 @md:grid-cols-3 gap-3">
             <input
+              id="review-author"
+              name="reviewAuthor"
               aria-label="Reviewer Name"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
@@ -181,6 +182,8 @@ export default function ReviewsView({
               className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
             <input
+              id="review-dish"
+              name="reviewDish"
               aria-label="Dish Ordered"
               value={orderedItem}
               onChange={(e) => setOrderedItem(e.target.value)}
@@ -188,6 +191,8 @@ export default function ReviewsView({
               className="rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
             />
             <input
+              id="review-cost"
+              name="reviewCost"
               aria-label="Actual Cost Per Head"
               type="number"
               value={actualCostPerHead}
@@ -197,6 +202,8 @@ export default function ReviewsView({
             />
           </div>
           <input
+            id="review-portion-truth"
+            name="reviewPortionTruth"
             aria-label="Portion Reality"
             value={portionTruth}
             onChange={(e) => setPortionTruth(e.target.value)}
@@ -205,6 +212,8 @@ export default function ReviewsView({
             className="w-full rounded-xl border border-black/15 px-3 py-2.5 text-xs font-semibold"
           />
           <textarea
+            id="review-comment"
+            name="reviewComment"
             aria-label="Review Comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
@@ -221,11 +230,10 @@ export default function ReviewsView({
                   type="button"
                   key={n}
                   onClick={() => setRating(n)}
-                  className={`px-3 py-1 rounded-lg border cursor-pointer ${
-                    rating === n
-                      ? "bg-[#24963F] text-white border-[#24963F]"
-                      : "bg-slate-50 text-[#02060C]"
-                  }`}
+                  className={`px-3 py-1 rounded-lg border cursor-pointer ${rating === n
+                    ? "bg-[#24963F] text-white border-[#24963F]"
+                    : "bg-slate-50 text-[#02060C]"
+                    }`}
                 >
                   {n}★
                 </button>

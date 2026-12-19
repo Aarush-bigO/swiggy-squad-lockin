@@ -77,6 +77,15 @@ export default function McpInspectorDrawer({
     authRequired: boolean;
   }> | null>(null);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleProbe = async () => {
@@ -98,8 +107,17 @@ export default function McpInspectorDrawer({
       }));
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end">
-      <div className="w-full max-w-md bg-white text-[#02060C] h-full flex flex-col shadow-2xl border-l border-black/10">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Live Swiggy Connections"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex justify-end"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md bg-white text-[#02060C] h-full flex flex-col shadow-2xl border-l border-black/10 animate-apple-in"
+      >
         {/* Clean White Header */}
         <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between">
           <div className="flex items-center gap-2.5">

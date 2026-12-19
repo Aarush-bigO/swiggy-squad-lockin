@@ -197,7 +197,7 @@ export default function HomePage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ squad: nextSquad }),
-    }).catch(() => {});
+    }).catch(() => { });
 
     setActiveTab("squad-lockin");
     logMcp(
@@ -254,10 +254,10 @@ export default function HomePage() {
       prev.map((r) =>
         r.id === restaurantId
           ? {
-              ...r,
-              reviewCount: r.reviewCount + 1,
-              reviews: [review, ...r.reviews],
-            }
+            ...r,
+            reviewCount: r.reviewCount + 1,
+            reviews: [review, ...r.reviews],
+          }
           : r
       )
     );
@@ -265,7 +265,7 @@ export default function HomePage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ restaurantId, review }),
-    }).catch(() => {});
+    }).catch(() => { });
     showToast("Verified student review saved to backend!");
   };
 
@@ -426,11 +426,10 @@ export default function HomePage() {
       )}
 
       <main
-        className={`flex-1 w-full min-w-0 overflow-x-clip transition-all ${
-          mobilePreview
-            ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-white overflow-y-auto max-h-[820px]"
-            : ""
-        }`}
+        className={`flex-1 w-full min-w-0 overflow-x-clip transition-all ${mobilePreview
+          ? "max-w-[420px] mx-auto border-x-8 border-y-[14px] border-[#02060C] rounded-[2.5rem] my-6 shadow-2xl bg-white overflow-y-auto max-h-[820px]"
+          : ""
+          }`}
       >
         {activeTab === "discover" ? (
           <StorefrontView
@@ -473,7 +472,7 @@ export default function HomePage() {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ squad: next }),
-                  }).catch(() => {});
+                  }).catch(() => { });
                 }}
                 onLogMcp={(tool, payload, summary) =>
                   logMcp(tool, payload, summary, "swiggy-dineout")
@@ -635,7 +634,7 @@ export default function HomePage() {
               })),
               deliveryAddress: activeAnchor.fullAddress,
             }),
-          }).catch(() => {});
+          }).catch(() => { });
           logMcp(
             "food_place_order",
             {

@@ -70,9 +70,8 @@ function DineoutCard({
   return (
     <div
       onClick={onSelect}
-      className={`${
-        fluid ? "w-full" : "w-[300px] min-w-[300px] @sm:w-[328px] @sm:min-w-[328px]"
-      } bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform`}
+      className={`${fluid ? "w-full" : "w-[300px] min-w-[300px] @sm:w-[328px] @sm:min-w-[328px]"
+        } bg-white rounded-[16px] swiggy-dineout-card overflow-hidden flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition-transform`}
     >
       <div className="relative h-[192px] overflow-hidden">
         <Image
@@ -250,6 +249,7 @@ export default function StorefrontView({
             src="/images/swiggy/veggies.png"
             alt=""
             fill
+            priority
             sizes="224px"
             className="object-contain object-left"
           />
@@ -259,6 +259,7 @@ export default function StorefrontView({
             src="/images/swiggy/sushi.png"
             alt=""
             fill
+            priority
             sizes="224px"
             className="object-contain object-right"
           />
@@ -279,6 +280,8 @@ export default function StorefrontView({
             <div className="@sm:w-[330px] h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2 shadow-sm">
               <MapPin className="w-5 h-5 text-[#FF5200] shrink-0" />
               <select
+                id="hero-location-select"
+                name="heroLocation"
                 aria-label="Select Bhopal Google Maps Location"
                 value={activeAnchor.id}
                 onChange={(e) => {
@@ -298,6 +301,8 @@ export default function StorefrontView({
 
             <div className="flex-1 h-[58px] rounded-[16px] bg-white px-4 flex items-center gap-2.5 shadow-sm">
               <input
+                id="hero-search-input"
+                name="heroSearch"
                 aria-label="Search Bhopal cafes, dishes or speak command"
                 value={search}
                 onChange={(e) => {
@@ -470,11 +475,10 @@ export default function StorefrontView({
                   className="w-[120px] flex flex-col items-center gap-2.5 group cursor-pointer shrink-0"
                 >
                   <div
-                    className={`relative w-[106px] h-[106px] rounded-full overflow-hidden shadow-md border-4 transition-all ${
-                      selected
-                        ? "border-[#FF5200] scale-105"
-                        : "border-[#EDE6DF] group-hover:scale-105"
-                    }`}
+                    className={`relative w-[106px] h-[106px] rounded-full overflow-hidden shadow-md border-4 transition-all ${selected
+                      ? "border-[#FF5200] scale-105"
+                      : "border-[#EDE6DF] group-hover:scale-105"
+                      }`}
                   >
                     <Image
                       src={dish.image}
@@ -485,9 +489,8 @@ export default function StorefrontView({
                     />
                   </div>
                   <span
-                    className={`text-[15px] font-semibold tracking-tight ${
-                      selected ? "text-[#FF5200] font-bold" : "text-[#02060C]/80"
-                    }`}
+                    className={`text-[15px] font-semibold tracking-tight ${selected ? "text-[#FF5200] font-bold" : "text-[#02060C]/80"
+                      }`}
                   >
                     {dish.label}
                   </span>
@@ -652,6 +655,7 @@ export default function StorefrontView({
               </label>
               <select
                 id="sort-bhopal"
+                name="sortBhopal"
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(e.target.value as "rating" | "distance" | "portion" | "cost_asc")
@@ -686,11 +690,10 @@ export default function StorefrontView({
                 <button
                   key={z}
                   onClick={() => setActiveZone(z)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
-                    active
-                      ? "bg-[#FF5200] text-white border-[#FF5200]"
-                      : "bg-white text-[#02060C]/75 border-black/15 hover:border-[#FF5200]"
-                  }`}
+                  className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition cursor-pointer ${active
+                    ? "bg-[#FF5200] text-white border-[#FF5200]"
+                    : "bg-white text-[#02060C]/75 border-black/15 hover:border-[#FF5200]"
+                    }`}
                 >
                   {z} ({count})
                 </button>
@@ -803,11 +806,10 @@ export default function StorefrontView({
                   onChangeAnchor(a);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`px-4 py-3.5 rounded-[12px] border-[1.5px] text-center text-[13px] font-semibold transition cursor-pointer ${
-                  activeAnchor.id === a.id
-                    ? "border-[#FF5200] text-[#FF5200] bg-[#FFEDE3]/40"
-                    : "border-[#02060C]/15 text-[#02060C]/80 hover:border-[#FF5200]"
-                }`}
+                className={`px-4 py-3.5 rounded-[12px] border-[1.5px] text-center text-[13px] font-semibold transition cursor-pointer ${activeAnchor.id === a.id
+                  ? "border-[#FF5200] text-[#FF5200] bg-[#FFEDE3]/40"
+                  : "border-[#02060C]/15 text-[#02060C]/80 hover:border-[#FF5200]"
+                  }`}
               >
                 {a.label}
               </button>
